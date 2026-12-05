@@ -1,3 +1,8 @@
+[![iOS 验证](https://github.com/can4hou6joeng4/YOYU/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/can4hou6joeng4/YOYU/actions/workflows/ci.yml)
+[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
+[![iOS 26.0+](https://img.shields.io/badge/iOS-26.0%2B-lightgrey.svg)](https://developer.apple.com/ios/)
+[![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%7C%20SwiftData%20%7C%20WidgetKit-orange.svg)](https://swift.org/)
+
 # YOYU
 
 **把预算缩小到今天，把想要的东西慢慢留下。**
@@ -26,7 +31,13 @@ SwiftUI · SwiftData · WidgetKit · iOS 26.0+ · GPL-3.0-only
 - **支出趋势**：近 7 天、近 14 天与本周期净支出；退款回写原记账日，隐私隐藏同步影响趋势展示。
 - **桌面小组件**：2×2 概览与 4×2 数字键盘。独立进程的数据互通需要正确配置共享权限，见[开发指南](docs/development.md#小组件与共享权限)。
 
-首次安装没有演示账本，不要求登录。主题随系统明暗切换；数据不使用 CloudKit 同步。
+首次安装没有演示账本，不要求登录。主题随系统明暗切换；数据不使用 CloudKit 同步。当前版本已完成本地构建、自动化回归与真机验证；具体验证边界见[验证状态](docs/verification.md)。
+
+## 适合谁
+- 希望把月度预算落实到「今天还能花多少」的人。
+- 想用纯数字键盘快速记账、少填表单的人。
+- 需要同时记录心愿储蓄和已有物品持有成本的人。
+- 偏好本地存储、少权限、开源可审计工具的人。
 
 ## 运行与测试
 
@@ -70,14 +81,14 @@ YoyuTests/        Swift Testing 单元测试
 YoyuUITests/      XCUITest 端到端流程与截图附件
 scripts/          构建验证、模拟器选择与公开产物检查
 .github/          CI 定义与 Issue / PR 模板
-docs/             开发、隐私、素材与演示说明
+docs/             开发、验证、隐私、素材与演示说明
 ```
 
 公共文件集不包含早期网页原型、设计参考图或私人配置。运行画面使用合成测试数据，不是设备预置数据。素材边界见[素材说明](docs/assets.md)。
 
 ## 贡献与许可
 
-先读[贡献指南](CONTRIBUTING.md)。报告问题请提供系统版本、复现步骤和预期结果，不附真实账本、凭据或个人截图。
+先读[贡献指南](CONTRIBUTING.md)。报告问题请提供系统版本、复现步骤和预期结果，不附真实账本、凭据或个人截图。验证范围见[验证状态](docs/verification.md)。
 
 Copyright © 2026 YOYU contributors。项目原创代码、公共文档、保留的 AppIcon 及合成演示采用 **GNU GPL v3，仅第 3 版（`GPL-3.0-only`）**，见完整 [LICENSE](LICENSE)。软件不提供担保；分发修改版本或二进制时需履行许可对应义务。第三方系统资源不因此重新授权。
 
