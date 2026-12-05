@@ -39,9 +39,35 @@ jobs:
         run: |
           bash -n scripts/test.sh
           python3 -I scripts/test-tooling.py
+      - name: 等待测试模拟器启动
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE="$(python3 -I scripts/select-simulator.py)"
+          printf 'destination=platform=iOS Simulator,id=%s\n' "$DEVICE" >> "$GITHUB_OUTPUT"
+          {
+            xcodebuild -version
+            xcrun simctl list devices available
+            printf '测试设备：%s\n' "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b
+          } 2>&1 | tee "$RUNNER_TEMP/yoyu-simulator.log"
       - name: 生成工程并运行完整测试
+        env:
+          YOYU_DESTINATION: ${{ steps.simulator.outputs.destination }}
         run: ./scripts/test.sh
       - name: 检查公开 App 资源
         run: |
           python3 -I scripts/check-public-bundle.py \
             artifacts/debug/DerivedData/Build/Products/Debug-iphonesimulator/Yoyu.app
+      - name: 保留合成测试诊断
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: yoyu-verification-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            artifacts/reports/verification/Tests.xcresult
+            artifacts/reports/verification/test.log
+            ${{ runner.temp }}/yoyu-simulator.log

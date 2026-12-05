@@ -27,10 +27,7 @@ final class YoyuEndToEndUITests: XCTestCase {
         continueAfterFailure = false
         try prepareVisualsDirectoryIfNeeded()
 
-        let app = XCUIApplication(bundleIdentifier: "cn.bobochang.yoyu")
-        app.terminate()
-        app.launchArguments = ["--uitest-reset", "--uitest-skip-welcome"]
-        app.launch()
+        let app = launchCleanApp()
 
         // 1. Clean install lands on ALIVE-style SetupView (zero mock data)
         let setupBalance = app.textFields["setup-balance-field"]
@@ -198,7 +195,12 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "09-balance-settings")
         app.buttons["取消"].tap()
 
-        // 6. 等待设置页关闭后，从流水行左侧验证上下滚动，避开悬浮记账按钮。
+        // 6. 设置页消失后，从实际可见且避开 CTA 的行内触点各拖动一次。
+        let settingsGone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: app.staticTexts["周期余额与设置"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [settingsGone], timeout: 6), .completed)
         let homeReady = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "isHittable == true"),
             object: app.buttons["home-quick-entry"]
@@ -207,20 +209,10 @@ final class YoyuEndToEndUITests: XCTestCase {
         let recordToSwipe = app.buttons["timeline-record-0"]
         XCTAssertTrue(recordToSwipe.waitForExistence(timeout: 6))
         XCTAssertTrue(recordToSwipe.isHittable)
-        let originalRowY = recordToSwipe.frame.minY
-        let scrollUpStart = recordToSwipe.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
-        let scrollUpEnd = scrollUpStart.withOffset(CGVector(dx: 0, dy: -200))
-        scrollUpStart.press(forDuration: 0.05, thenDragTo: scrollUpEnd)
-        let scrolledRowY = recordToSwipe.frame.minY
-        XCTAssertLessThan(scrolledRowY, originalRowY - 20, "从流水行向上拖动应实际滚动页面")
+        try dragRowVertically(recordToSwipe, in: app, distance: -200, name: "scroll-up")
 
         XCTAssertTrue(recordToSwipe.isHittable)
-        let scrollBackStart = recordToSwipe.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
-        let scrollBackDistance = min(240, app.frame.maxY - 30 - scrollBackStart.screenPoint.y)
-        XCTAssertGreaterThan(scrollBackDistance, 60, "向下拖动需要足够的屏内距离")
-        let scrollBackEnd = scrollBackStart.withOffset(CGVector(dx: 0, dy: scrollBackDistance))
-        scrollBackStart.press(forDuration: 0.05, thenDragTo: scrollBackEnd)
-        XCTAssertGreaterThan(recordToSwipe.frame.minY, scrolledRowY + 20, "从流水行向下拖动应实际滚动页面")
+        try dragRowVertically(recordToSwipe, in: app, distance: 240, name: "scroll-down")
         XCTAssertTrue(app.buttons["top-checklist-button"].isHittable)
 
         if !recordToSwipe.isHittable {
@@ -242,9 +234,7 @@ final class YoyuEndToEndUITests: XCTestCase {
         continueAfterFailure = false
         try prepareVisualsDirectoryIfNeeded()
 
-        let app = XCUIApplication(bundleIdentifier: "cn.bobochang.yoyu")
-        app.launchArguments = ["--uitest-reset", "--uitest-skip-welcome"]
-        app.launch()
+        let app = launchCleanApp()
 
         let balance = app.textFields["setup-balance-field"]
         XCTAssertTrue(balance.waitForExistence(timeout: 12))
@@ -308,6 +298,82 @@ final class YoyuEndToEndUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["¥7.00"].exists)
         try saveScreenshot(name: "12-trend-private")
         closeTrend(in: app)
+    }
+
+    @MainActor
+    private func launchCleanApp() -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "cn.bobochang.yoyu")
+        addTeardownBlock { @MainActor in
+            app.terminate()
+        }
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launchArguments = ["--uitest-reset", "--uitest-skip-welcome"]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+        return app
+    }
+
+    @MainActor
+    private func dragRowVertically(
+        _ row: XCUIElement, in app: XCUIApplication, distance: CGFloat, name: String
+    ) throws {
+        try saveScreenshot(name: "02c-\(name)-before")
+        let originalFrame = row.frame
+        let originalY = originalFrame.minY
+        let viewport = app.frame.insetBy(dx: 12, dy: 32)
+        let visibleRow = originalFrame.insetBy(dx: 12, dy: 6).intersection(viewport)
+        let cta = app.buttons["home-quick-entry"].frame.insetBy(dx: -12, dy: -12)
+        var details = "\(Date()) \(name)\nrow=\(originalFrame) label=\(row.label)\nviewport=\(viewport) CTA=\(cta)\n"
+        let candidateXs = [visibleRow.minX, visibleRow.maxX, visibleRow.midX]
+        guard !visibleRow.isNull, visibleRow.height > 4,
+              let x = candidateXs.first(where: { $0 < cta.minX || $0 > cta.maxX }) else {
+            keepDiagnostic(details + app.debugDescription, name: name)
+            throw NSError(domain: "YoyuUITests", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "流水行没有避开悬浮 CTA 的可见拖动区域"
+            ])
+        }
+        let startPoint = CGPoint(x: x, y: visibleRow.midY)
+        let endPoint = CGPoint(x: x, y: min(viewport.maxY, max(viewport.minY, startPoint.y + distance)))
+        guard abs(endPoint.y - startPoint.y) > 60 else {
+            keepDiagnostic(details + "start=\(startPoint) end=\(endPoint)\n", name: name)
+            throw NSError(domain: "YoyuUITests", code: 2, userInfo: [
+                NSLocalizedDescriptionKey: "行内拖动需要超过 60pt 的屏内距离"
+            ])
+        }
+        details += "start=\(startPoint) end=\(endPoint)\n"
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: startPoint.x - app.frame.minX, dy: startPoint.y - app.frame.minY))
+        let end = origin.withOffset(CGVector(dx: endPoint.x - app.frame.minX, dy: endPoint.y - app.frame.minY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+
+        // 等待单次手势的结果，不重试拖动，也不减弱 20pt 的位移要求。
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { object, _ in
+            guard let element = object as? XCUIElement, element.exists else { return false }
+            return distance < 0 ? element.frame.minY < originalY - 20 : element.frame.minY > originalY + 20
+        }, object: row)
+        let result = XCTWaiter.wait(for: [moved], timeout: 6)
+        try saveScreenshot(name: "02d-\(name)-after")
+        let finalY = row.frame.minY
+        details += "\(Date()) result=\(result) finalRow=\(row.frame) deltaY=\(finalY - originalY)\n"
+        if result != .completed {
+            details += app.debugDescription
+        }
+        keepDiagnostic(details, name: name)
+        XCTAssertEqual(result, .completed, "单次行内拖动必须产生超过 20pt 的位移")
+        XCTAssertTrue(row.exists, "拖动不能导致目标流水消失")
+        if distance < 0 {
+            XCTAssertLessThan(finalY, originalY - 20, "从流水行向上拖动应实际滚动页面")
+        } else {
+            XCTAssertGreaterThan(finalY, originalY + 20, "从流水行向下拖动应实际滚动页面")
+        }
+    }
+
+    private func keepDiagnostic(_ text: String, name: String) {
+        let attachment = XCTAttachment(string: text)
+        attachment.name = name + "-geometry"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor
