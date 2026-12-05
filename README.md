@@ -5,7 +5,7 @@
 
 # YOYU
 
-[English](README.en.md) · [演示](#演示) · [从源码运行](#运行与测试)
+[English](README.en.md) · [演示](#演示) · [第一天上手](docs/first-day.md) · [从源码运行](#运行与测试)
 
 **把预算缩小到今天，把想要的东西慢慢留下。**
 

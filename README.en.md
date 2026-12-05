@@ -1,6 +1,6 @@
 # YOYU
 
-[简体中文](README.md) · [Demo](#demo) · [Run from source](#run-from-source)
+[简体中文](README.md) · [Demo](#demo) · [First-day example](#a-first-day-example) · [Run from source](#run-from-source)
 
 **Know how much you can spend today. Save a little for what you want next.**
 
@@ -21,6 +21,12 @@ Built with SwiftUI, SwiftData, and WidgetKit for iOS 26 or later. The app interf
 - **Save for a purchase** by setting aside a fixed daily amount or whatever is left of today's allowance. Track how many days it will take to reach your goal.
 - **Track cost per day of ownership** for things you already own, without counting the purchase as a new expense.
 - **Check your budget from the Home Screen.** The small widget shows today's allowance, and the medium widget includes a keypad. Sync between the widget and the app requires matching shared-storage entitlements; see the [developer guide](docs/development.md#小组件与共享权限).
+
+## A first-day example
+
+Start with a balance of ¥1,000 and set your next payday 10 days from today. YOYU gives you ¥100.00 to spend today. Create a wishlist goal with a fixed daily reserve of ¥20, then log a ¥28.50 expense on the same day: you now have **¥51.50 to spend today**, while your **balance is ¥971.50**. The ¥20 is reserved for today, not transferred to the goal when you create it.
+
+The [first-day guide in Simplified Chinese](docs/first-day.md) shows the exact fields and buttons.
 
 ## Run from source
 
