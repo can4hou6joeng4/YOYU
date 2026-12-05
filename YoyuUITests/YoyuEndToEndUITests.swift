@@ -111,7 +111,11 @@ final class YoyuEndToEndUITests: XCTestCase {
         // 4. Checklist empty -> create WishPlan with daily saving amount & mode -> verify Waterfall & List layout toggle
         app.buttons["top-checklist-button"].tap()
         XCTAssertTrue(app.staticTexts["暂无进行中攒愿，轻点右上角「+ 许愿」"].waitForExistence(timeout: 6))
-        app.buttons["+ 许愿"].tap()
+        let addWishButton = app.buttons["+ 许愿"]
+        XCTAssertTrue(addWishButton.waitForExistence(timeout: 6))
+        let addWishReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: addWishButton)
+        XCTAssertEqual(XCTWaiter.wait(for: [addWishReady], timeout: 6), .completed)
+        addWishButton.tap()
 
         let wishTitle = app.textFields["想买什么？（例如：降噪头戴耳机）"]
         XCTAssertTrue(wishTitle.waitForExistence(timeout: 6))
@@ -126,10 +130,14 @@ final class YoyuEndToEndUITests: XCTestCase {
         app.buttons["plan-mode-fixed"].tap()
         try saveScreenshot(name: "04b-create-plan-wheel")
         app.buttons["立下"].tap()
+        waitForSheetDismissal(app.buttons["立下"], in: app)
 
         app.buttons["top-checklist-button"].tap()
-        XCTAssertTrue(app.staticTexts["降噪头戴耳机"].waitForExistence(timeout: 6))
         let plusWishBtn = app.buttons["+ 许愿"]
+        XCTAssertTrue(plusWishBtn.waitForExistence(timeout: 6))
+        let wishSheetReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: plusWishBtn)
+        XCTAssertEqual(XCTWaiter.wait(for: [wishSheetReady], timeout: 6), .completed)
+        XCTAssertTrue(app.staticTexts["降噪头戴耳机"].waitForExistence(timeout: 6))
         let sheetTopY = plusWishBtn.frame.minY
         XCTAssertGreaterThan(sheetTopY, 200)
         // Tapping the top sheet band must keep the sheet at half-screen instead of expanding to .large or dismissing
@@ -161,7 +169,11 @@ final class YoyuEndToEndUITests: XCTestCase {
         app.buttons["checklist-layout-waterfall"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH '旧物'")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["暂无旧物记录，轻点右上角「+ 添物」"].waitForExistence(timeout: 6))
-        app.buttons["+ 添物"].tap()
+        let addItemButton = app.buttons["+ 添物"]
+        XCTAssertTrue(addItemButton.waitForExistence(timeout: 6))
+        let addItemReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: addItemButton)
+        XCTAssertEqual(XCTWaiter.wait(for: [addItemReady], timeout: 6), .completed)
+        addItemButton.tap()
 
         let itemTitle = app.textFields["物品名称（例如：机械键盘）"]
         XCTAssertTrue(itemTitle.waitForExistence(timeout: 6))
@@ -187,6 +199,7 @@ final class YoyuEndToEndUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Babolat 网球拍"].waitForExistence(timeout: 4))
         try saveScreenshot(name: "08-checklist-items-list")
         app.buttons["关闭"].tap()
+        waitForSheetDismissal(app.buttons["关闭"], in: app)
 
         // 5. Balance calibration sheet (verify privacy blur toggle was removed from settings)
         app.buttons["top-balance-button"].tap()
@@ -195,17 +208,8 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "09-balance-settings")
         app.buttons["取消"].tap()
 
-        // 6. 设置页消失后，从实际可见且避开 CTA 的行内触点各拖动一次。
-        let settingsGone = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"),
-            object: app.staticTexts["周期余额与设置"]
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [settingsGone], timeout: 6), .completed)
-        let homeReady = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "isHittable == true"),
-            object: app.buttons["home-quick-entry"]
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [homeReady], timeout: 6), .completed)
+        // 6. 设置页消失并完成退场后，从实际可见且避开 CTA 的行内触点各拖动一次。
+        waitForSheetDismissal(app.staticTexts["周期余额与设置"], in: app)
         let recordToSwipe = app.buttons["timeline-record-0"]
         XCTAssertTrue(recordToSwipe.waitForExistence(timeout: 6))
         XCTAssertTrue(recordToSwipe.isHittable)
@@ -398,6 +402,22 @@ final class YoyuEndToEndUITests: XCTestCase {
         } else {
             XCTAssertGreaterThan(finalY, originalY + 20, "从流水行向下拖动应实际滚动页面")
         }
+    }
+
+    @MainActor
+    private func waitForSheetDismissal(_ sheetAnchor: XCUIElement, in app: XCUIApplication) {
+        let gone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: sheetAnchor
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 6), .completed)
+        let homeReady = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "isHittable == true"),
+            object: app.buttons["home-quick-entry"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [homeReady], timeout: 6), .completed)
+        // 等退场动画结束，避免下一次点击或拖动落在仍在收起的遮罩上。
+        Thread.sleep(forTimeInterval: 0.4)
     }
 
     private func keepDiagnostic(_ text: String, name: String) {
