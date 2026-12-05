@@ -1,6 +1,6 @@
 # YOYU
 
-[简体中文](README.md) · [Demo](#demo) · [First-day example](#a-first-day-example) · [Run from source](#run-from-source)
+[简体中文](README.md) · [Demo](#demo) · [First-day example](#a-first-day-example) · [FAQ](docs/faq.en.md) · [Run from source](#run-from-source)
 
 **Know how much you can spend today. Save a little for what you want next.**
 
