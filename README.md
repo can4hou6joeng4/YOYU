@@ -5,6 +5,8 @@
 
 # YOYU
 
+[English](README.en.md) · [演示](#演示) · [从源码运行](#运行与测试)
+
 **把预算缩小到今天，把想要的东西慢慢留下。**
 
 YOYU 是一款本地优先的 iPhone 预算与物志应用。用「今天还可花」帮助安排日常开销，用攒愿和旧物记录计划与持有成本。
@@ -41,13 +43,18 @@ SwiftUI · SwiftData · WidgetKit · iOS 26.0+ · GPL-3.0-only
 
 ## 运行与测试
 
-已验证的开发环境：**Xcode 27.2、XcodeGen 2.46.0、iOS Simulator 26.5**。最低部署目标是 iOS 26.0，但构建需要支持当前源码 API 的 Xcode／SDK；最低部署版本不等于任意旧 SDK 都能编译。
+本仓库提供源码，暂无可直接安装的签名安装包。已验证的开发环境包括 **Xcode 27.2、XcodeGen 2.46.0、iOS Simulator 26.5**。最低部署目标是 iOS 26.0；构建仍需支持源码所用 API 的 Xcode／SDK。
 
 ```bash
-# 使用 XcodeGen 2.46.0 生成工程，然后用 Xcode 打开
+git clone https://github.com/can4hou6joeng4/YOYU.git
+cd YOYU
 xcodegen generate
 open YOYU.xcodeproj
+```
 
+在 Xcode 中选择 `Yoyu` scheme 和 iPhone 模拟器，然后点击运行。模拟器不需要原作者的签名账号。
+
+```bash
 # 完整构建 + 单元测试 + UI 测试，自动选择已安装的 iOS 26+ iPhone
 ./scripts/test.sh
 
