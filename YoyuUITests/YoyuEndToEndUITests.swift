@@ -86,18 +86,20 @@ final class YoyuEndToEndUITests: XCTestCase {
         let confirmDeleteTagBtn = app.buttons["delete-tag-confirm-button"]
         XCTAssertTrue(confirmDeleteTagBtn.waitForExistence(timeout: 4))
         try saveScreenshot(name: "03c-longpress-delete-tag")
+        waitForHittable(confirmDeleteTagBtn, timeout: 8, "自定义标签的删除确认应可点击")
         confirmDeleteTagBtn.tap()
-        let coffeeGone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: coffeeTagBtn)
-        XCTAssertEqual(XCTWaiter.wait(for: [coffeeGone], timeout: 4), .completed)
+        waitForDisappearance(confirmDeleteTagBtn, timeout: 8, "点击删除后确认弹层应关闭")
+        waitForDisappearance(coffeeTagBtn, timeout: 6, "自定义标签应被删除")
 
         // Preset tag can also be deleted via long press
         let dailyPresetBtn = app.buttons["quick-add-tag-日用"]
         XCTAssertTrue(dailyPresetBtn.waitForExistence(timeout: 4))
         dailyPresetBtn.press(forDuration: 0.7)
-        XCTAssertTrue(app.buttons["delete-tag-confirm-button"].waitForExistence(timeout: 4))
-        app.buttons["delete-tag-confirm-button"].tap()
-        let dailyGone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dailyPresetBtn)
-        XCTAssertEqual(XCTWaiter.wait(for: [dailyGone], timeout: 4), .completed)
+        let dailyConfirmBtn = app.buttons["delete-tag-confirm-button"]
+        waitForHittable(dailyConfirmBtn, timeout: 8, "预设标签的删除确认应可点击")
+        dailyConfirmBtn.tap()
+        waitForDisappearance(dailyConfirmBtn, timeout: 8, "点击删除后确认弹层应关闭")
+        waitForDisappearance(dailyPresetBtn, timeout: 6, "预设标签应被删除")
         app.buttons["取消"].tap()
 
         firstRecord.press(forDuration: 0.8)
@@ -402,6 +404,29 @@ final class YoyuEndToEndUITests: XCTestCase {
         } else {
             XCTAssertGreaterThan(finalY, originalY + 20, "从流水行向下拖动应实际滚动页面")
         }
+    }
+
+    @MainActor
+    private func waitForHittable(
+        _ element: XCUIElement, timeout: TimeInterval, _ message: String
+    ) {
+        // 只等 exists 会在弹层入场动画期间就点击，CI 慢速运行器上事件可能被丢弃。
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND isHittable == true"),
+            object: element
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: timeout), .completed, message)
+    }
+
+    @MainActor
+    private func waitForDisappearance(
+        _ element: XCUIElement, timeout: TimeInterval, _ message: String
+    ) {
+        let gone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: element
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: timeout), .completed, message)
     }
 
     @MainActor
