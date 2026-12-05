@@ -376,12 +376,21 @@ final class YoyuEndToEndUITests: XCTestCase {
         let result = XCTWaiter.wait(for: [settled], timeout: 6)
         try saveScreenshot(name: "02d-\(name)-after")
         let finalY = row.frame.minY
+        let tagSheetOpen = app.textFields["edit-tag-custom-field"].exists
+        let detailSheetOpen = app.buttons["全额退款"].exists
+        let quickEntryOpen = app.buttons["quick-add-key-2"].exists
+        let balanceSheetOpen = app.staticTexts["周期余额与设置"].exists
         details += "\(Date()) result=\(result) finalRow=\(row.frame) deltaY=\(finalY - originalY)\n"
+        details += "after: rowHittable=\(row.isHittable) tagSheet=\(tagSheetOpen) detailSheet=\(detailSheetOpen)"
+        details += " quickEntry=\(quickEntryOpen) balanceSheet=\(balanceSheetOpen)\n"
         print("YOYU-SCROLL-DIAG[\(name)] result=\(result) finalDelta=\(finalY - originalY) samples=\(samples.joined(separator: " ; "))")
+        print("YOYU-SCROLL-DIAG[\(name)] after rowHittable=\(row.isHittable) tagSheet=\(tagSheetOpen) detailSheet=\(detailSheetOpen) quickEntry=\(quickEntryOpen) balanceSheet=\(balanceSheetOpen)")
         if result != .completed {
             details += app.debugDescription
+            print("YOYU-SCROLL-DIAG[\(name)] tree=\(String(app.debugDescription.prefix(12000)))")
         }
         keepDiagnostic(details, name: name)
+        XCTAssertFalse(tagSheetOpen || detailSheetOpen || quickEntryOpen, "拖动过程中不应打开任何弹层")
         XCTAssertEqual(result, .completed, "单次行内拖动后必须稳定保持超过 20pt 的位移")
         XCTAssertTrue(row.exists, "拖动不能导致目标流水消失")
         if distance < 0 {
