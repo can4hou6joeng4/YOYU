@@ -345,11 +345,29 @@ final class YoyuEndToEndUITests: XCTestCase {
         let origin = app.coordinate(withNormalizedOffset: .zero)
         let start = origin.withOffset(CGVector(dx: startPoint.x - app.frame.minX, dy: startPoint.y - app.frame.minY))
         let end = origin.withOffset(CGVector(dx: endPoint.x - app.frame.minX, dy: endPoint.y - app.frame.minY))
-        start.press(forDuration: 0.05, thenDragTo: end)
+        details += "rowHittable=\(row.isHittable) ctaHittable=\(app.buttons["home-quick-entry"].isHittable)"
+        details += " settingsSheet=\(app.staticTexts["周期余额与设置"].exists)\n"
+        print("YOYU-SCROLL-DIAG[\(name)] \(details.replacingOccurrences(of: "\n", with: " | "))")
+        // 慢速拖动并在松手前停留，避免 CI 上把 press-drag 折叠成瞬时位移；仍只拖动一次。
+        start.press(
+            forDuration: 0.12,
+            thenDragTo: end,
+            withVelocity: .slow,
+            thenHoldForDuration: 0.25
+        )
 
         // XCUITest 的 press-drag 在 CI 上偶发只生成一次瞬时位移，随后 scrollView 回弹到原位置；
-        // 这里先等待滚动稳定，再检查最终位置。等待上限为 6 秒，不重试手势、不减弱 20pt 位移要求。
-        Thread.sleep(forTimeInterval: 0.5)
+        // 先按时间取样记录行位置，再等待滚动稳定。等待上限为 6 秒，不重试手势、不减弱 20pt 位移要求。
+        var elapsed: TimeInterval = 0
+        var samples: [String] = []
+        for target in [0.25, 0.75, 1.5, 3.0] {
+            Thread.sleep(forTimeInterval: target - elapsed)
+            elapsed = target
+            let rowY = row.frame.minY
+            let anchorY = app.staticTexts["今天还可花"].frame.minY
+            samples.append(String(format: "t=%.2f rowY=%.1f delta=%.1f anchorY=%.1f", target, rowY, rowY - originalY, anchorY))
+        }
+        details += "samples:\n" + samples.joined(separator: "\n") + "\n"
         let settled = XCTNSPredicateExpectation(predicate: NSPredicate { object, _ in
             guard let element = object as? XCUIElement, element.exists else { return false }
             let y = element.frame.minY
@@ -359,6 +377,7 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "02d-\(name)-after")
         let finalY = row.frame.minY
         details += "\(Date()) result=\(result) finalRow=\(row.frame) deltaY=\(finalY - originalY)\n"
+        print("YOYU-SCROLL-DIAG[\(name)] result=\(result) finalDelta=\(finalY - originalY) samples=\(samples.joined(separator: " ; "))")
         if result != .completed {
             details += app.debugDescription
         }
