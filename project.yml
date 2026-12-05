@@ -1,0 +1,150 @@
+name: YOYU
+
+options:
+  bundleIdPrefix: cn.bobochang
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.0"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CLANG_ENABLE_MODULES: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+targets:
+  YoyuCore:
+    type: framework
+    platform: iOS
+    sources:
+      - path: YoyuCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyucore
+        PRODUCT_NAME: YoyuCore
+        MACH_O_TYPE: staticlib
+        SKIP_INSTALL: YES
+        DEFINES_MODULE: YES
+        GENERATE_INFOPLIST_FILE: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  Yoyu:
+    type: application
+    platform: iOS
+    sources:
+      - path: Yoyu
+        excludes:
+          - "**/LocalAIConfig.plist"
+          - "Resources/racket.jpg"
+    dependencies:
+      - target: YoyuCore
+        embed: false
+      - target: YoyuWidgets
+        embed: true
+    info:
+      path: Yoyu/Info.plist
+      properties:
+        CFBundleDisplayName: YOYU
+        CFBundleName: Yoyu
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.finance
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: cn.bobochang.yoyu
+            CFBundleURLSchemes:
+              - yoyu
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu
+        PRODUCT_NAME: Yoyu
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: YOYU
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+
+  YoyuWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: YoyuWidgets
+    dependencies:
+      - target: YoyuCore
+        embed: false
+    info:
+      path: YoyuWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: YOYU 今日可花
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu.widgets
+        PRODUCT_NAME: YoyuWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  YoyuTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: YoyuTests
+    dependencies:
+      - target: YoyuCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  YoyuUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: YoyuUITests
+    dependencies:
+      - target: Yoyu
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Yoyu
+
+schemes:
+  Yoyu:
+    build:
+      targets:
+        Yoyu: all
+        YoyuCore: all
+        YoyuWidgets: all
+        YoyuTests: [test]
+        YoyuUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - YoyuTests
+        - YoyuUITests
+    archive:
+      config: Release

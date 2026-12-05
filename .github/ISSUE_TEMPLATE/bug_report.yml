@@ -1,0 +1,34 @@
+name: 缺陷报告
+description: 使用匿名或合成数据提供可重建的问题
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: 请勿提交真实账本、凭据、个人截图或敏感漏洞详情。安全问题先阅读 SECURITY.md。
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      description: 源码提交或版本、Xcode / iOS 版本、设备或模拟器类型
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 使用可重建的合成记录描述步骤；预算问题请提供匿名数字例子。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如需截图或日志，先检查个人信息与凭据。
+    validations:
+      required: true

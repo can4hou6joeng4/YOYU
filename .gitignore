@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+
+# Xcode 与本地构建
+/build/
+/DerivedData/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.sha256
+*.dSYM.zip
+*.xcarchive/
+*.xcresult
+.swiftpm/
+/YOYU.xcodeproj/
+
+# 私人配置、日志与产物；公开文档不使用笼统的 *.md 忽略规则
+/artifacts/
+/resources/
+/.claude/
+/CLAUDE.md
+/RE-DESIGN-MINIMAL.md
+/docs/archive/
+.env
+.env.*
+LocalAIConfig.plist
+*.log
+__pycache__/
+*.py[cod]
+
+# 私人历史原型与参考素材（保留本地，不进入公共文件集）
+/designs/
+/references/
+/prototype/
+/Yoyu/Resources/racket.jpg

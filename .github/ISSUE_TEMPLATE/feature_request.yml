@@ -1,0 +1,21 @@
+name: 功能建议
+description: 从具体场景讨论小而清晰的改进
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 希望解决什么问题？
+      description: 描述当前使用场景，不包含真实个人数据。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的行为
+      description: 说明预期体验；若涉及联网、权限、预算规则或费用，请明确标出。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 现有替代方式或限制

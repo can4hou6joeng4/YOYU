@@ -1,0 +1,47 @@
+name: iOS 验证
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yoyu-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 安装已核验的 XcodeGen
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOL_DIR="$(mktemp -d "$RUNNER_TEMP/xcodegen.XXXXXX")"
+          curl --fail --silent --show-error --location \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip \
+            -o "$TOOL_DIR/xcodegen.zip"
+          printf '%s  %s\n' \
+            '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806' \
+            "$TOOL_DIR/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$TOOL_DIR/xcodegen.zip" -d "$TOOL_DIR/unpacked"
+          printf '%s\n' "$TOOL_DIR/unpacked/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: 验证辅助脚本
+        run: |
+          bash -n scripts/test.sh
+          python3 -I scripts/test-tooling.py
+      - name: 生成工程并运行完整测试
+        run: ./scripts/test.sh
+      - name: 检查公开 App 资源
+        run: |
+          python3 -I scripts/check-public-bundle.py \
+            artifacts/debug/DerivedData/Build/Products/Debug-iphonesimulator/Yoyu.app
