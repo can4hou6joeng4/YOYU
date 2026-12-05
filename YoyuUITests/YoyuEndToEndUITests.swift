@@ -347,12 +347,15 @@ final class YoyuEndToEndUITests: XCTestCase {
         let end = origin.withOffset(CGVector(dx: endPoint.x - app.frame.minX, dy: endPoint.y - app.frame.minY))
         start.press(forDuration: 0.05, thenDragTo: end)
 
-        // 等待单次手势的结果，不重试拖动，也不减弱 20pt 的位移要求。
-        let moved = XCTNSPredicateExpectation(predicate: NSPredicate { object, _ in
+        // XCUITest 的 press-drag 在 CI 上偶发只生成一次瞬时位移，随后 scrollView 回弹到原位置；
+        // 这里先等待滚动稳定，再检查最终位置。等待上限为 6 秒，不重试手势、不减弱 20pt 位移要求。
+        Thread.sleep(forTimeInterval: 0.5)
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { object, _ in
             guard let element = object as? XCUIElement, element.exists else { return false }
-            return distance < 0 ? element.frame.minY < originalY - 20 : element.frame.minY > originalY + 20
+            let y = element.frame.minY
+            return abs(y - originalY) > 20
         }, object: row)
-        let result = XCTWaiter.wait(for: [moved], timeout: 6)
+        let result = XCTWaiter.wait(for: [settled], timeout: 6)
         try saveScreenshot(name: "02d-\(name)-after")
         let finalY = row.frame.minY
         details += "\(Date()) result=\(result) finalRow=\(row.frame) deltaY=\(finalY - originalY)\n"
@@ -360,7 +363,7 @@ final class YoyuEndToEndUITests: XCTestCase {
             details += app.debugDescription
         }
         keepDiagnostic(details, name: name)
-        XCTAssertEqual(result, .completed, "单次行内拖动必须产生超过 20pt 的位移")
+        XCTAssertEqual(result, .completed, "单次行内拖动后必须稳定保持超过 20pt 的位移")
         XCTAssertTrue(row.exists, "拖动不能导致目标流水消失")
         if distance < 0 {
             XCTAssertLessThan(finalY, originalY - 20, "从流水行向上拖动应实际滚动页面")
