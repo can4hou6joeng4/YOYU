@@ -8,7 +8,7 @@ Short answers before you try YOYU. Budget math: [first-day example](first-day.md
 
 No account. Budgets, transactions, wish plans, owned items, and cover thumbnails are stored on the device. CloudKit sync is off, and there are no ads or analytics SDKs.
 
-The only optional network feature is AI covers: off by default, enabled by you in Settings, and dependent on device, region, and system conditions. See [privacy and data](privacy.md).
+Core bookkeeping works offline. AI covers are off by default; public builds let you try Apple ImagePlayground in Settings, with availability and offline behavior dependent on the device, region, and system. Custom builds configured with an external image service send item or wish names to that service. iOS manages system backups and device migration. See [privacy and data](privacy.md).
 
 ## Which devices are supported?
 
@@ -16,20 +16,20 @@ iPhone, iOS 26.0 or later, with a Simplified Chinese interface. The project is i
 
 ## What is the difference between "balance" and "today's available"?
 
-"Balance" is what is left in the current cycle. "Today's available" spreads that balance across the days until payday, then subtracts today's spending and fixed wish-plan reserves.
+"Balance" is the amount currently available in the cycle; expenses and actual deposits into wish plans both reduce it. "Today's available" starts with the day's budget and subtracts fixed wish-plan reserves, today's spending, and today's manual deposits. Each expense does not immediately recalculate the daily budget from the remaining balance.
 
 With a ¥1,000 balance, 10 days to payday, and a ¥20/day fixed reserve: the daily amount is ¥100 and today's available starts at ¥80. After spending ¥28.50, today's available is **¥51.50** and the balance is **¥971.50**. See the [first-day example](first-day.md).
 
 ## Does creating a wish plan deduct the balance immediately?
 
-No. A plan only reserves part of today's available amount. Money actually moves into the wish on day rollover (settled the next time you open the app) or when you tap deposit manually; only then does the balance decrease.
+No. Fixed-saving plans reserve part of today's available amount; save-all-remaining plans do not reserve it in advance. Day-rollover settlement or a manual deposit increases the plan's saved amount and reduces the balance. Missed days are settled when the app next loads or refreshes its data. These are bookkeeping allocations; they do not transfer money from a bank account.
 
 ## What can the widget do?
 
-- Small: today's available amount, days to payday, and remaining progress; tap to open the home screen.
-- Medium: a 3×4 decimal keypad. Tap the log button to queue an entry, which is written to the ledger the next time you open the app.
+- Small: today's available amount, days to payday, and remaining progress. Tapping opens quick entry when setup is complete and the cycle is active; otherwise it opens the home screen.
+- Medium: implements a 3×4 decimal keypad and pending-entry queue. With sharing permissions configured correctly, the app can import queued entries when it next loads or refreshes its data.
 
-The widget and app share data through an app group when the system permits it; otherwise the widget falls back to its own local directory.
+The public project does not preconfigure App Groups or signing entitlements. Contributors must configure matching sharing permissions for the app and widget. Storage tries available App Group / Keychain access before falling back to each process's local directory. **Local fallback does not provide app–widget synchronization.** Sharing between the separate widget process and app, including on a physical device, has not yet been verified. See [widget setup and verification (Chinese)](development.md#小组件与共享权限).
 
 ## Can I export my data?
 
