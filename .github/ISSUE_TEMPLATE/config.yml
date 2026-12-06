@@ -1,1 +1,11 @@
 blank_issues_enabled: false
+contact_links:
+  - name: 常见问题（简体中文）
+    url: https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.md
+    about: 先了解预算口径、设备要求、小组件共享权限与从源码运行方式。
+  - name: Frequently asked questions (English)
+    url: https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.en.md
+    about: Check budget calculations, supported devices, widget sharing requirements, and source builds.
+  - name: 私密安全报告 / Private security report
+    url: https://github.com/can4hou6joeng4/YOYU/security/advisories/new
+    about: 请通过私密入口报告漏洞，不在公开 Issue 上传敏感证据。 Report vulnerabilities privately.
