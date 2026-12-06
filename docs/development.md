@@ -90,7 +90,7 @@ python3 -I scripts/check-public-bundle.py \
 
 `.github/workflows/ci.yml` 定义 macOS runner 上的生成、构建、测试和产物检查，复用本地脚本。它会使用 runner 自带的 Xcode 与兼容模拟器；缺少工具或 runtime 时失败，不静默省略核心检查。测试前选择单一设备并等待 `simctl bootstatus` 完成，把相同 destination 传给测试脚本。
 
-CI 无论成功或失败均尝试保留 `Tests.xcresult`、`test.log` 和 runner 模拟器启动日志到 GitHub Actions 附件，3 天后过期；不上传整个 DerivedData 或本机私人目录。测试仅使用合成数据。流水滚动测试保留拖动前后截图与触点几何信息，仍要求上下位移超过 20pt，不自动重试失败手势。
+CI 无论成功或失败均尝试保留 `Tests.xcresult`、`test.log` 和 runner 模拟器启动日志到 GitHub Actions 附件，3 天后过期；不上传整个 DerivedData 或本机私人目录。测试仅使用合成数据。流水滚动测试保留拖动前后截图与触点几何信息，仍要求上下位移超过 20pt；仅当第一次拖动位移为 0 时补发一次并记录，用于容忍 CI 合成事件丢失，不能据此认定产品手势已修复。
 
 首次远端运行使用 Xcode 26.6／iOS Simulator 26.5，与本地 Xcode 27.2 不同；本地通过不能证明其他工具链下 UI 行为一致。
 
