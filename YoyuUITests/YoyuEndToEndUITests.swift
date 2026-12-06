@@ -90,10 +90,12 @@ final class YoyuEndToEndUITests: XCTestCase {
         confirmDeleteTagBtn.tap()
         waitForDisappearance(confirmDeleteTagBtn, timeout: 8, "点击删除后确认弹层应关闭")
         waitForDisappearance(coffeeTagBtn, timeout: 6, "自定义标签应被删除")
+        // 标签删除后列表会重排；等布局稳定再长按下一个标签，避免按到移动中的位置。
+        Thread.sleep(forTimeInterval: 0.4)
 
         // Preset tag can also be deleted via long press
         let dailyPresetBtn = app.buttons["quick-add-tag-日用"]
-        XCTAssertTrue(dailyPresetBtn.waitForExistence(timeout: 4))
+        waitForHittable(dailyPresetBtn, timeout: 8, "预设标签应可长按")
         dailyPresetBtn.press(forDuration: 0.7)
         let dailyConfirmBtn = app.buttons["delete-tag-confirm-button"]
         waitForHittable(dailyConfirmBtn, timeout: 8, "预设标签的删除确认应可点击")
@@ -191,9 +193,14 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "06b-add-item-wheel")
         itemDateBtn.tap()
         app.buttons["记下"].tap()
+        waitForSheetDismissal(app.staticTexts["添入旧物"], in: app)
 
-        app.buttons["top-checklist-button"].tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '旧物'")).firstMatch.tap()
+        let checklistReopen = app.buttons["top-checklist-button"]
+        waitForHittable(checklistReopen, timeout: 8, "保存旧物后首页「物志」入口应可点击")
+        checklistReopen.tap()
+        let itemsTab = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '旧物'")).firstMatch
+        waitForHittable(itemsTab, timeout: 8, "物志中的「旧物」分段应可点击")
+        itemsTab.tap()
         XCTAssertTrue(app.staticTexts["Babolat 网球拍"].waitForExistence(timeout: 6))
         try saveScreenshot(name: "07-checklist-items-waterfall")
 
