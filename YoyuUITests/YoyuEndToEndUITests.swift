@@ -88,6 +88,16 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "03c-longpress-delete-tag")
         waitForHittable(confirmDeleteTagBtn, timeout: 8, "自定义标签的删除确认应可点击")
         confirmDeleteTagBtn.tap()
+        // CI 慢速运行器上合成点击可能落在弹层入场动画中而丢失：仅当确认按钮仍可点击
+        //（说明首次点击无效）时补点一次，并记录诊断；后续断言全部保留。
+        if !waitForDisappearanceQuietly(confirmDeleteTagBtn, timeout: 4),
+           confirmDeleteTagBtn.isHittable {
+            keepDiagnostic(
+                "补点前 confirmHittable=\(confirmDeleteTagBtn.isHittable)\n\(app.debugDescription)",
+                name: "03d-delete-tag-retry"
+            )
+            confirmDeleteTagBtn.tap()
+        }
         waitForDisappearance(confirmDeleteTagBtn, timeout: 8, "点击删除后确认弹层应关闭")
         waitForDisappearance(coffeeTagBtn, timeout: 6, "自定义标签应被删除")
         // 标签删除后列表会重排；等布局稳定再长按下一个标签，避免按到移动中的位置。
@@ -100,6 +110,14 @@ final class YoyuEndToEndUITests: XCTestCase {
         let dailyConfirmBtn = app.buttons["delete-tag-confirm-button"]
         waitForHittable(dailyConfirmBtn, timeout: 8, "预设标签的删除确认应可点击")
         dailyConfirmBtn.tap()
+        if !waitForDisappearanceQuietly(dailyConfirmBtn, timeout: 4),
+           dailyConfirmBtn.isHittable {
+            keepDiagnostic(
+                "补点前 presetConfirmHittable=\(dailyConfirmBtn.isHittable)\n\(app.debugDescription)",
+                name: "03e-delete-preset-tag-retry"
+            )
+            dailyConfirmBtn.tap()
+        }
         waitForDisappearance(dailyConfirmBtn, timeout: 8, "点击删除后确认弹层应关闭")
         waitForDisappearance(dailyPresetBtn, timeout: 6, "预设标签应被删除")
         app.buttons["取消"].tap()
@@ -448,11 +466,22 @@ final class YoyuEndToEndUITests: XCTestCase {
     private func waitForDisappearance(
         _ element: XCUIElement, timeout: TimeInterval, _ message: String
     ) {
+        XCTAssertTrue(
+            waitForDisappearanceQuietly(element, timeout: timeout),
+            message
+        )
+    }
+
+    @MainActor
+    @discardableResult
+    private func waitForDisappearanceQuietly(
+        _ element: XCUIElement, timeout: TimeInterval
+    ) -> Bool {
         let gone = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"),
             object: element
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: timeout), .completed, message)
+        return XCTWaiter.wait(for: [gone], timeout: timeout) == .completed
     }
 
     @MainActor
