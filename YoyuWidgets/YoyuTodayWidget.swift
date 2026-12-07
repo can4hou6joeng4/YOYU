@@ -21,10 +21,29 @@ struct YoyuTodayProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<YoyuTodayEntry>) -> Void) {
         let now = Date()
-        let effective = WidgetQuickEntryStore.effectiveSnapshot(now: now)
-        let entry = YoyuTodayEntry(date: now, payload: effective.payload, draftText: effective.quickState.draftText)
-        let nextRefresh = Calendar.current.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
-        completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+        let calendar = BudgetCalendar()
+        let effectiveNow = WidgetQuickEntryStore.effectiveSnapshot(calendar: calendar, now: now)
+        let currentEntry = YoyuTodayEntry(
+            date: now,
+            payload: effectiveNow.payload,
+            draftText: effectiveNow.quickState.draftText
+        )
+
+        var entries = [currentEntry]
+        let nextMidnight = calendar.date(byAddingDays: 1, to: calendar.startOfDay(now))
+        if nextMidnight > now {
+            let effectiveMidnight = WidgetQuickEntryStore.effectiveSnapshot(calendar: calendar, now: nextMidnight)
+            let midnightEntry = YoyuTodayEntry(
+                date: nextMidnight,
+                payload: effectiveMidnight.payload,
+                draftText: effectiveMidnight.quickState.draftText
+            )
+            entries.append(midnightEntry)
+        }
+
+        let thirtyMinutesLater = Calendar.current.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
+        let nextRefresh = min(thirtyMinutesLater, nextMidnight)
+        completion(Timeline(entries: entries, policy: .after(nextRefresh)))
     }
 }
 

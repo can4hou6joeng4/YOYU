@@ -77,13 +77,13 @@ public actor SwiftDataYoyuRepository: YoyuRepository {
                 existing.updatedAt = now
                 try context.save()
             }
-            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
+            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload, state: resolved.state)
             return (resolved, importedIDs)
         }
 
         let empty = YoyuSeedData.makeEmpty(now: now, calendar: resolver.calendar)
         let resolved = resolver.resolve(empty, now: now)
-        WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
+        WidgetSnapshotStore.write(resolved.snapshot.widgetPayload, state: resolved.state)
         return (resolved, [])
     }
 
@@ -101,7 +101,7 @@ public actor SwiftDataYoyuRepository: YoyuRepository {
             context.insert(StoredYoyuState(singletonKey: "default", payloadData: data, updatedAt: now))
         }
         try context.save()
-        WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
+        WidgetSnapshotStore.write(resolved.snapshot.widgetPayload, state: resolved.state)
         return resolved
     }
 

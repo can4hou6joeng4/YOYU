@@ -100,7 +100,7 @@ public final class AppModel {
             let resolved = resolver.resolve(state, now: Date())
             state = resolved.state
             snapshot = resolved.snapshot
-            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
+            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload, state: resolved.state)
             await reconcileWidgetQueueIfNeeded()
         }
     }
@@ -131,7 +131,7 @@ public final class AppModel {
             let empty = resolver.resolve(YoyuSeedData.makeEmpty(), now: Date())
             state = empty.state
             snapshot = empty.snapshot
-            WidgetSnapshotStore.write(empty.snapshot.widgetPayload)
+            WidgetSnapshotStore.write(empty.snapshot.widgetPayload, state: empty.state)
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
@@ -478,7 +478,7 @@ public final class AppModel {
             state = saved.state
             snapshot = saved.snapshot
         } catch {
-            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
+            WidgetSnapshotStore.write(resolved.snapshot.widgetPayload, state: resolved.state)
         }
         WidgetCenter.shared.reloadAllTimelines()
         if let toast {

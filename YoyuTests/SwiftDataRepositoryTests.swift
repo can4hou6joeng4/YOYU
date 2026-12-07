@@ -136,6 +136,26 @@ struct SwiftDataRepositoryTests {
         #expect(nextDayWidget.payload.daysUntilPayday == setup.snapshot.daysUntilPayday - 1)
         #expect(nextDayWidget.payload.todayAvailableCents == setup.snapshot.todayAvailableCents)
 
+        // Cross-day widget effectiveSnapshot with shared YoyuState recalculates next day's quota and resets ratio after day 1 spend
+        let spentDay1 = resolver.addRecord(
+            setup.state,
+            type: .expense,
+            category: "餐饮",
+            note: "花光今日额度",
+            amountCents: setup.snapshot.todayAvailableCents,
+            affectsToday: true,
+            now: today
+        )
+        #expect(spentDay1.snapshot.todayAvailableCents == 0)
+        #expect(spentDay1.snapshot.todayRemainingRatio == 0)
+        WidgetSnapshotStore.write(spentDay1.snapshot.widgetPayload, state: spentDay1.state)
+        WidgetQuickEntryStore.saveState(WidgetQuickEntryState(draftText: "", pendingEntries: [], updatedAt: today))
+        let nextDayWithState = WidgetQuickEntryStore.effectiveSnapshot(calendar: cal, now: tomorrow)
+        #expect(nextDayWithState.payload.daysUntilPayday == setup.snapshot.daysUntilPayday - 1)
+        #expect(nextDayWithState.payload.todayAvailableCents == (300_000 - 30_000) / 9)
+        #expect(nextDayWithState.payload.remainingRatio == 1.0)
+        #expect(nextDayWithState.payload.displayState == .available)
+
         WidgetQuickEntryStore.clearAll()
     }
 }

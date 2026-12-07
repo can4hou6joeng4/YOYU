@@ -242,11 +242,48 @@ public enum WidgetSnapshotStore {
         return dir
     }
 
-    public static func write(_ payload: YoyuWidgetPayload) {
+    private struct WidgetStateEnvelope: Codable {
+        var updatedAt: Date
+        var state: YoyuState?
+    }
+
+    private static let stateFileName = "today-widget-state.json"
+    private static let stateKeychainAccount = "today-widget-state"
+
+    private static func compactStateForWidget(_ state: YoyuState) -> YoyuState {
+        let dayStart = BudgetCalendar().startOfDay(state.cycle.dailyAnchorDate)
+        var compact = state
+        compact.records = state.records.filter { $0.createdAt >= dayStart }
+        return compact
+    }
+
+    public static func write(_ payload: YoyuWidgetPayload, state: YoyuState? = nil) {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(payload) else { return }
-        writeSharedBlob(data, fileName: "today-widget.json", account: keychainAccount)
+        if let data = try? encoder.encode(payload) {
+            writeSharedBlob(data, fileName: "today-widget.json", account: keychainAccount)
+        }
+        let envelope = WidgetStateEnvelope(
+            updatedAt: payload.updatedAt,
+            state: state.map(compactStateForWidget)
+        )
+        if let stateData = try? encoder.encode(envelope) {
+            writeSharedBlob(stateData, fileName: stateFileName, account: stateKeychainAccount)
+        }
+    }
+
+    public static func readState(matchingUpdatedAt updatedAt: Date? = nil) -> YoyuState? {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let candidates = readSharedBlobs(fileName: stateFileName, account: stateKeychainAccount)
+            .compactMap { try? decoder.decode(WidgetStateEnvelope.self, from: $0) }
+        guard let latest = candidates.max(by: { $0.updatedAt < $1.updatedAt }) else {
+            return nil
+        }
+        if let updatedAt, latest.updatedAt < updatedAt {
+            return nil
+        }
+        return latest.state
     }
 
     public static func read() -> YoyuWidgetPayload {
@@ -381,6 +418,17 @@ public enum WidgetQuickEntryStore {
     ) -> (payload: YoyuWidgetPayload, quickState: WidgetQuickEntryState) {
         let base = WidgetSnapshotStore.read()
         let quick = loadState()
+
+        if let sharedState = WidgetSnapshotStore.readState(matchingUpdatedAt: base.updatedAt) {
+            let resolver = BudgetResolver(calendar: calendar)
+            let reconciled = resolver.reconcileWidgetEntries(
+                sharedState,
+                pendingEntries: quick.pendingEntries,
+                now: now
+            )
+            return (reconciled.resolution.snapshot.widgetPayload, quick)
+        }
+
         guard base.isConfigured, base.displayState != .pending else {
             return (base, quick)
         }
