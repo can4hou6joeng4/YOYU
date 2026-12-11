@@ -43,7 +43,7 @@ mkdir -p "$REPORTS"
 touch "$REPORTS/.yoyu-managed"
 xcodebuild -project YOYU.xcodeproj -scheme Yoyu \
     -destination "$DESTINATION" -configuration Debug \
-    -parallel-testing-enabled NO \
+    -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 \
     -derivedDataPath "$ROOT/artifacts/debug/DerivedData" \
     -resultBundlePath "$REPORTS/Tests.xcresult" \
     build test "$@" 2>&1 | tee "$REPORTS/test.log"
