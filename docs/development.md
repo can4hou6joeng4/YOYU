@@ -104,16 +104,19 @@ CI 无论成功或失败均尝试保留 `Tests.xcresult`、`test.log` 和 runner
 
 本地预览时在 `docs/` 运行 `python3 -m http.server`，逐页检查导航、图片、FAQ 与移动端布局。正式站由 Cloudflare Pages 项目 `yoyu` 发布，绑定 `https://yoyu.bobochang.cn/`；`canonical`、Open Graph、JSON-LD、`sitemap.xml`、`robots.txt` 与 404 页均以该域名作为唯一对外地址，更新域名时需同步替换并重新发布。
 
-不要直接上传整个 `docs/`。`docs/archive/` 是本地保留的设计档案，已被 `.gitignore` 忽略，不属于公开产物；Cloudflare Pages 直传不会自动应用仓库忽略规则。发布时应按白名单组装临时目录，仅包含 `index.html`、`404.html`、`favicon.svg`、`style.css`、`robots.txt`、`sitemap.xml`、`llms.txt`、`media/` 与四个主题页目录，再部署该目录：
+不要直接上传整个 `docs/`。`docs/archive/` 是本地保留的设计档案，已被 `.gitignore` 忽略，不属于公开产物；Cloudflare Pages 直传不会自动应用仓库忽略规则。发布时应按白名单组装临时目录，仅包含 `index.html`、`404.html`、`favicon.svg`、`style.css`、`robots.txt`、`sitemap.xml`、`llms.txt`、IndexNow 验证文件、`media/` 与四个主题页目录，再部署该目录：
 
 ```bash
 STAGE="$(mktemp -d /tmp/yoyu-pages.XXXXXX)"
 cp docs/index.html docs/404.html docs/favicon.svg docs/style.css \
-  docs/robots.txt docs/sitemap.xml docs/llms.txt "$STAGE/"
+  docs/robots.txt docs/sitemap.xml docs/llms.txt \
+  docs/2de6acdfb6f14a8aa54839827c4ca9be.txt "$STAGE/"
 cp -R docs/media docs/daily-budget-app docs/offline-expense-tracker-iphone \
   docs/wishlist-savings-app docs/owned-items-cost-per-day "$STAGE/"
 npx --yes wrangler@4.169.1 pages deploy "$STAGE" --project-name yoyu --branch main
 ```
+
+根目录的 `2de6acdfb6f14a8aa54839827c4ca9be.txt` 是公开的 IndexNow 主机验证文件，不属于秘密凭据，不要删除。站点部署后可将 sitemap 中的规范 URL 提交到 `https://api.indexnow.org/indexnow`：`host` 为 `yoyu.bobochang.cn`，`keyLocation` 指向该验证文件；HTTP 200 或 202 表示通知已被接受。IndexNow 是变更通知渠道，不替代 `robots.txt` 与 sitemap，也不保证搜索引擎立即收录。
 
 Cloudflare Pages 可能在部署后最长一周内继续从边缘缓存返回已移除的非 HTML 资源。为避免 `docs/archive/` 等本地私有或历史路径被残留缓存重新暴露，`bobochang.cn` Zone 上维护一条仅作用于 `yoyu.bobochang.cn` 的 WAF Custom Rule：命中 `/archive`、`/archive/*`、`/.nojekyll`、`/.assetsignore`、`/assets.md`、`/development.md`、`/faq.md`、`/faq.en.md`、`/first-day.md`、`/first-day.en.md`、`/privacy.md`、`/privacy.en.md` 与 `/verification.md` 时在 Pages 缓存之前执行标准 `block`（免费套餐不支持自定义响应，返回 403）。不要删除该规则；若迁移域名，需在新 Zone 重建。正常站点路径不命中该规则并保持纯静态直出。
 
