@@ -92,6 +92,29 @@ python3 -I scripts/check-public-bundle.py \
 
 CI 无论成功或失败均尝试保留 `Tests.xcresult`、`test.log` 和 runner 模拟器启动日志到 GitHub Actions 附件，3 天后过期；不上传整个 DerivedData 或本机私人目录。测试仅使用合成数据。流水滚动测试保留拖动前后截图与触点几何信息，仍要求上下位移超过 20pt；仅当第一次拖动位移为 0 时补发一次并记录，用于容忍 CI 合成事件丢失，不能据此认定产品手势已修复。标签删除确认同样只在按钮 4 秒后仍可点击（说明首次点击无效）时补点一次并保留诊断附件，不是对弹层卡住的容错。
 
+`scripts/test.sh` 为 `xcodebuild` 启用失败后自动重试一次（`-retry-tests-on-failure -test-iterations 2`）。因此绿色结果表示最终迭代通过，不代表首次迭代从未失败；排查不稳定测试时仍需查看保留的日志与 `xcresult`。
+
 首次远端运行使用 Xcode 26.6／iOS Simulator 26.5，与本地 Xcode 27.2 不同；本地通过不能证明其他工具链下 UI 行为一致。
 
 本地执行对应命令不等于远端 CI 已通过。只有工作流实际运行成功后才启用状态徽章或必需检查。公共仓库使用免费标准 runner；私人仓库或账户额度不足时可能计费，启用前先核对费用与预算，不选择 large／xlarge runner。
+
+## 文档静态页面
+
+`docs/index.html` 是仓库内静态引导页入口，主题页位于 `daily-budget-app/`、`offline-expense-tracker-iphone/`、`wishlist-savings-app/` 与 `owned-items-cost-per-day/`。页面只使用本地 CSS、SVG 与现有合成截图，不加载外部字体、脚本或统计服务；FAQ 与正文必须与 `docs/` 中的事实边界一致。
+
+本地预览时在 `docs/` 运行 `python3 -m http.server`，逐页检查导航、图片、FAQ 与移动端布局。正式站由 Cloudflare Pages 项目 `yoyu` 发布，绑定 `https://yoyu.bobochang.cn/`；`canonical`、Open Graph、JSON-LD、`sitemap.xml`、`robots.txt` 与 404 页均以该域名作为唯一对外地址，更新域名时需同步替换并重新发布。
+
+不要直接上传整个 `docs/`。`docs/archive/` 是本地保留的设计档案，已被 `.gitignore` 忽略，不属于公开产物；Cloudflare Pages 直传不会自动应用仓库忽略规则。发布时应按白名单组装临时目录，仅包含 `index.html`、`404.html`、`favicon.svg`、`style.css`、`robots.txt`、`sitemap.xml`、`llms.txt`、`media/` 与四个主题页目录，再部署该目录：
+
+```bash
+STAGE="$(mktemp -d /tmp/yoyu-pages.XXXXXX)"
+cp docs/index.html docs/404.html docs/favicon.svg docs/style.css \
+  docs/robots.txt docs/sitemap.xml docs/llms.txt "$STAGE/"
+cp -R docs/media docs/daily-budget-app docs/offline-expense-tracker-iphone \
+  docs/wishlist-savings-app docs/owned-items-cost-per-day "$STAGE/"
+npx --yes wrangler@4.169.1 pages deploy "$STAGE" --project-name yoyu --branch main
+```
+
+Cloudflare Pages 可能在部署后最长一周内继续从边缘缓存返回已移除的非 HTML 资源。为避免 `docs/archive/` 等本地私有或历史路径被残留缓存重新暴露，`bobochang.cn` Zone 上维护一条仅作用于 `yoyu.bobochang.cn` 的 WAF Custom Rule：命中 `/archive`、`/archive/*`、`/.nojekyll`、`/.assetsignore`、`/assets.md`、`/development.md`、`/faq.md`、`/faq.en.md`、`/first-day.md`、`/first-day.en.md`、`/privacy.md`、`/privacy.en.md` 与 `/verification.md` 时在 Pages 缓存之前执行标准 `block`（免费套餐不支持自定义响应，返回 403）。不要删除该规则；若迁移域名，需在新 Zone 重建。正常站点路径不命中该规则并保持纯静态直出。
+
+发布后需确认退役路径在正式域名为 403、正常页面为 200、`yoyu-6ed.pages.dev` 上退役路径为 404，且公开仓库外的本地文件没有进入 Pages 部署。`sitemap.xml` 可在首次上线后提交至搜索引擎；当前主题页面向英文搜索，中文入口继续使用 README 与 `docs/` 中文文档；后续如新增中文静态页，需补 `hreflang` 与对应 sitemap。

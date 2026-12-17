@@ -5,13 +5,22 @@
 
 # YOYU
 
-[English](README.en.md) · [演示](#演示) · [第一天上手](docs/first-day.md) · [常见问题](docs/faq.md) · [从源码运行](#运行与测试)
+[English](README.en.md) · [在线指南（英文）](https://yoyu.bobochang.cn/) · [项目速览](#项目速览) · [演示](#演示) · [第一天上手](docs/first-day.md) · [常见问题](docs/faq.md) · [从源码运行](#运行与测试)
 
 **把预算缩小到今天，把想要的东西慢慢留下。**
 
-YOYU 是一款本地优先的 iPhone 预算与物志应用。用「今天还可花」帮助安排日常开销，用攒愿和旧物记录计划与持有成本。
+YOYU 是一款**开源、本地优先**的 iPhone 每日预算与记账应用。它把周期余额换算成「今天还可花」，并提供攒愿与旧物记录；无需账号，核心记账可离线使用。
 
 SwiftUI · SwiftData · WidgetKit · iOS 26.0+ · GPL-3.0-only
+
+## 项目速览
+
+| 项目 | 现状 |
+| --- | --- |
+| 平台与语言 | iPhone，iOS 26.0+，简体中文界面 |
+| 开源许可 | GPL-3.0-only |
+| 数据与网络 | 本地 SwiftData，无需账号，CloudKit 同步关闭；无广告或统计 SDK；AI 封面默认关闭，开启后相关能力可能联网 |
+| 安装方式 | 当前仅提供源码，使用 Xcode 构建；暂无 App Store 版或签名安装包 |
 
 ## 演示
 
@@ -92,6 +101,8 @@ docs/             开发、验证、隐私、素材与演示说明
 ```
 
 公共文件集不包含早期网页原型、设计参考图或私人配置。运行画面使用合成测试数据，不是设备预置数据。素材边界见[素材说明](docs/assets.md)。
+
+继续阅读：[第一天上手](docs/first-day.md) · [常见问题](docs/faq.md) · [隐私与数据边界](docs/privacy.md) · [验证状态](docs/verification.md) · [开发与验证](docs/development.md) · [素材与演示](docs/assets.md) · [安全政策](SECURITY.md) · [llms.txt（事实摘要）](docs/llms.txt)
 
 ## 贡献与许可
 
