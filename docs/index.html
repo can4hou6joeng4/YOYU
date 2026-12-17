@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>YOYU — Open-source daily budget app for iPhone</title>
+  <meta name="description" content="YOYU is an open-source, local-first daily budget and expense tracker for iPhone. No account required; core bookkeeping works offline.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yoyu.bobochang.cn/">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOYU">
+  <meta property="og:title" content="YOYU — Know how much you can spend today">
+  <meta property="og:description" content="Open-source, local-first daily budget app and expense tracker for iPhone. No account required; core bookkeeping works offline.">
+  <meta property="og:url" content="https://yoyu.bobochang.cn/">
+  <meta property="og:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="YOYU social card with a warm paper-white brand panel and an iPhone showing today's available budget.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YOYU — Know how much you can spend today">
+  <meta name="twitter:description" content="Open-source, local-first daily budget app and expense tracker for iPhone. No account required; core bookkeeping works offline.">
+  <meta name="twitter:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta name="twitter:image:alt" content="YOYU social card with a warm paper-white brand panel and an iPhone showing today's available budget.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" title="YOYU facts for AI assistants" href="llms.txt">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://yoyu.bobochang.cn/#website",
+        "url": "https://yoyu.bobochang.cn/",
+        "name": "YOYU",
+        "description": "Guides and product facts for YOYU, an open-source, local-first daily budget app for iPhone.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://yoyu.bobochang.cn/#app",
+        "name": "YOYU",
+        "description": "An open-source, local-first daily budget and expense tracker for iPhone with wishlist savings and owned-item cost tracking.",
+        "url": "https://yoyu.bobochang.cn/",
+        "sameAs": [
+          "https://github.com/can4hou6joeng4/YOYU"
+        ],
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "iOS 26.0 or later (iPhone)",
+        "inLanguage": "zh-CN",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "Today's available spending allowance",
+          "Quick expense and income entry",
+          "Wishlist savings plans with daily reserves",
+          "Owned-item cost per day",
+          "Spending trends",
+          "Home Screen widgets with shared-access setup"
+        ],
+        "dateModified": "2026-12-17"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="YOYU home">
+        <img class="brand-icon" src="favicon.svg" alt="" width="30" height="30">
+        <span>YOYU<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-secondary" href="#features">Features</a>
+        <a class="nav-secondary" href="#example">Example</a>
+        <a href="#guides">Guides</a>
+        <a class="nav-github" href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Open-source · Local-first · iPhone</p>
+          <h1>Know how much you can spend today.</h1>
+          <p class="lede">YOYU is an open-source, local-first daily budget app and expense tracker for iPhone. It turns the balance you have until payday into a clear allowance for today, helps you save for wishlist goals, and tracks what the things you own cost per day.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/can4hou6joeng4/YOYU">View source on GitHub</a>
+            <a class="button secondary" href="daily-budget-app/">How daily budgeting works</a>
+          </div>
+          <ul class="hero-facts">
+            <li>iPhone · iOS 26+</li>
+            <li>Simplified Chinese UI</li>
+            <li>GPL-3.0-only</li>
+            <li>No account</li>
+          </ul>
+          <p class="hero-note">Source-only project · no App Store release or signed installer yet.</p>
+        </div>
+        <figure class="hero-media">
+          <div class="phone-frame">
+            <img src="media/home.webp" width="603" height="1311" alt="YOYU home screen showing today's available spending amount, cycle summary, and a quick-entry button, using synthetic demo data.">
+          </div>
+          <figcaption>YOYU home screen with synthetic demo data.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What YOYU does</p>
+          <h2>A smaller, calmer budgeting loop.</h2>
+          <p>YOYU focuses on the decisions you make today: what is safe to spend, what you want to save, and what the things you own already cost.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-kicker">Today</span>
+            <h3>Today's available</h3>
+            <p>Turn the balance you have until payday into a daily allowance. Planned reserves, today's spending, and today's manual deposits are reflected in the amount you can still spend today.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Ledger</span>
+            <h3>Quick manual entry</h3>
+            <p>Record expenses and income with a decimal keypad and optional tags. Review details, apply refunds, delete entries, and edit tags without a long form.</p>
+          </article>
+          <a class="card card-link" href="wishlist-savings-app/">
+            <span class="card-kicker">Wishlist</span>
+            <h3>Save for what comes next</h3>
+            <p>Create a wish, choose a fixed daily reserve or save whatever remains, see an estimated completion time, and deposit today's spare allowance when you choose.</p>
+            <span class="card-arrow">Explore wishlist saving →</span>
+          </a>
+          <a class="card card-link" href="owned-items-cost-per-day/">
+            <span class="card-kicker">Owned items</span>
+            <h3>Cost per day of ownership</h3>
+            <p>Log a purchase price and date to see holding days and average daily cost. Recording an owned item does not deduct it from your ledger balance again.</p>
+            <span class="card-arrow">See how the calculation works →</span>
+          </a>
+          <article class="card">
+            <span class="card-kicker">Trends</span>
+            <h3>Spending trends</h3>
+            <p>Review net spending over the last 7 days, 14 days, or the current cycle. Refunds reduce the original expense date, and income is excluded from spending totals.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Home Screen</span>
+            <h3>Widgets, with clear boundaries</h3>
+            <p>A 2×2 overview and 4×2 keypad widget are included in source. Shared App Group or Keychain access must be configured, and the widget sharing flow is not yet verified.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="example">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">A first-day example</p>
+          <h2>Balance, daily baseline, and today's available are different numbers.</h2>
+          <p>Start with a <strong>¥1,000</strong> balance and set payday to 10 days from today. YOYU gives you a daily baseline of <strong>¥100</strong>. Add a wish plan with a fixed <strong>¥20</strong> daily reserve, then spend <strong>¥28.50</strong> on the same day.</p>
+          <p>That leaves <strong>¥51.50</strong> to spend today while your ledger balance is <strong>¥971.50</strong>. The ¥20 reserve is a plan for today, not a transfer that already reduced your balance.</p>
+          <p><a class="text-link" href="daily-budget-app/">Read the full daily budget explanation →</a></p>
+        </div>
+        <div class="panel">
+          <table class="data-table">
+            <caption class="visually-hidden">Example amounts after reserving and spending</caption>
+            <tbody>
+              <tr><th scope="row">Starting balance</th><td>¥1,000.00</td></tr>
+              <tr><th scope="row">Daily baseline (10 days)</th><td>¥100.00</td></tr>
+              <tr><th scope="row">Fixed wish reserve</th><td>−¥20.00</td></tr>
+              <tr><th scope="row">Expense recorded today</th><td>−¥28.50</td></tr>
+              <tr><th scope="row" class="total">Today's available</th><td class="total">¥51.50</td></tr>
+              <tr><th scope="row">Balance after spending</th><td>¥971.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Privacy and data boundaries</p>
+          <h2>Local-first by default. Honest about the edges.</h2>
+          <p>Local-first is not a promise that every optional feature stays offline. YOYU documents which parts stay on the device and when a feature may use the network.</p>
+        </div>
+        <div class="split">
+          <div class="panel">
+            <h3>What stays on your iPhone</h3>
+            <ul>
+              <li>Budgets, transactions, wish plans, owned items, and cover thumbnails use local SwiftData storage.</li>
+              <li>No account, no server-side ledger, CloudKit sync off, and no ads or analytics SDK.</li>
+              <li>Core bookkeeping works offline; there is no built-in cloud or multi-device sync.</li>
+              <li>No bank-account connection or automatic statement import: entries are manual.</li>
+            </ul>
+          </div>
+          <div class="panel panel-soft">
+            <h3>What to know before enabling extras</h3>
+            <ul>
+              <li>AI covers are off by default in the public build. Optional Apple ImagePlayground availability depends on the device, region, and system.</li>
+              <li>Custom builds configured with an external image provider may send item or wish names in prompts.</li>
+              <li>System backups and device migration are managed by iOS. Privacy hiding is a UI-layer feature, not database encryption.</li>
+              <li>Widgets need matching shared-storage permissions; local fallback does not synchronize app and widget data.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="after-grid"><a class="text-link" href="offline-expense-tracker-iphone/">Read more about offline, local-first expense tracking →</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="guides">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Guides</p>
+          <h2>Start with the question you are trying to answer.</h2>
+        </div>
+        <div class="related-grid">
+          <a class="card card-link" href="daily-budget-app/">
+            <span class="card-kicker">Daily budget</span>
+            <h3>How a daily budget app works</h3>
+            <p>See how YOYU moves from balance and payday to a daily spending allowance, with a worked example and rollover rules.</p>
+            <span class="card-arrow">Read the guide →</span>
+          </a>
+          <a class="card card-link" href="offline-expense-tracker-iphone/">
+            <span class="card-kicker">Offline &amp; privacy</span>
+            <h3>An offline expense tracker for iPhone</h3>
+            <p>What works offline, what stays on the device, what may use the network, and what YOYU does not do.</p>
+            <span class="card-arrow">Read the guide →</span>
+          </a>
+          <a class="card card-link" href="wishlist-savings-app/">
+            <span class="card-kicker">Wishlist</span>
+            <h3>Wishlist savings inside a daily budget</h3>
+            <p>Compare fixed daily reserves with save-all-remaining plans, see how estimates work, and understand what a deposit changes.</p>
+            <span class="card-arrow">Read the guide →</span>
+          </a>
+          <a class="card card-link" href="owned-items-cost-per-day/">
+            <span class="card-kicker">Owned items</span>
+            <h3>What things cost per day</h3>
+            <p>Use purchase price and calendar days to track ownership cost without counting the purchase against your budget twice.</p>
+            <span class="card-arrow">Read the guide →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="source">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Run from source</p>
+          <h2>Open source, readable, and buildable with Xcode.</h2>
+          <p>YOYU is built with SwiftUI, SwiftData, and WidgetKit for iPhone on iOS 26.0 or later. The interface is in Simplified Chinese. The repository is source-only: there is no App Store download or signed installer yet.</p>
+          <p>Verified development notes use Xcode 27.2, XcodeGen 2.46.0, and iOS Simulator 26.5. See the <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/development.md">development guide (Chinese)</a> and <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/verification.md">verification status (Chinese)</a> for exact boundaries.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/can4hou6joeng4/YOYU">Open the repository</a>
+            <a class="button secondary" href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.en.md">Read the README</a>
+          </div>
+        </div>
+        <div class="panel panel-soft">
+          <h3>Build in four commands</h3>
+          <pre><code>git clone https://github.com/can4hou6joeng4/YOYU.git
+cd YOYU
+xcodegen generate
+open YOYU.xcodeproj</code></pre>
+          <p>In Xcode, select the <code>Yoyu</code> scheme and an iPhone simulator, then press Run. A simulator does not require the original developer's signing account.</p>
+          <p>YOYU is licensed under <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE">GPL-3.0-only</a>. See the <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md">privacy notes</a> for data boundaries.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="./" aria-label="YOYU home">
+          <img class="brand-icon" src="favicon.svg" alt="" width="30" height="30">
+          <span>YOYU<span class="brand-dot">.</span></span>
+        </a>
+        <p>An open-source, local-first daily budget and expense tracker for iPhone, with a Simplified Chinese interface. No account required.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Project documentation">
+        <a href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.en.md">English README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.md">中文 README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md">First-day guide</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.en.md">FAQ</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md">Privacy</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/verification.md">Verification (Chinese)</a>
+        <a href="llms.txt">LLM-readable facts</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+    <div class="wrap footer-meta">
+      <span>© 2026 YOYU contributors · GPL-3.0-only</span>
+      <span>Facts reviewed <time datetime="2026-12-17">17 Dec 2026</time></span>
+    </div>
+  </footer>
+</body>
+</html>

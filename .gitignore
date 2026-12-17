@@ -19,6 +19,7 @@ xcuserdata/
 # 私人配置、日志与产物；公开文档不使用笼统的 *.md 忽略规则
 /artifacts/
 /resources/
+.wrangler/
 /.claude/
 /CLAUDE.md
 /RE-DESIGN-MINIMAL.md

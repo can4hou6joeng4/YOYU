@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Daily Budget App for iPhone — YOYU</title>
+  <meta name="description" content="See how YOYU turns your balance until payday into a daily spending allowance, with a worked ¥1,000 example and clear rules for reserves, spending, and rollover.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yoyu.bobochang.cn/daily-budget-app/">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="YOYU">
+  <meta property="og:title" content="How a daily budget app works — YOYU">
+  <meta property="og:description" content="From balance and payday to today's available: a worked example and the rules behind YOYU's daily spending allowance.">
+  <meta property="og:url" content="https://yoyu.bobochang.cn/daily-budget-app/">
+  <meta property="og:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="YOYU social card showing today's available budget on an iPhone.">
+  <meta property="article:modified_time" content="2026-12-17">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How a daily budget app works — YOYU">
+  <meta name="twitter:description" content="From balance and payday to today's available: a worked example and the rules behind YOYU's daily spending allowance.">
+  <meta name="twitter:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta name="twitter:image:alt" content="YOYU social card showing a daily budget on an iPhone.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://yoyu.bobochang.cn/#website",
+        "url": "https://yoyu.bobochang.cn/",
+        "name": "YOYU"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://yoyu.bobochang.cn/daily-budget-app/#webpage",
+        "url": "https://yoyu.bobochang.cn/daily-budget-app/",
+        "name": "Daily Budget App for iPhone — YOYU",
+        "description": "See how YOYU turns your balance until payday into a daily spending allowance, with a worked ¥1,000 example and clear rules for reserves, spending, and rollover.",
+        "isPartOf": {"@id": "https://yoyu.bobochang.cn/#website"},
+        "breadcrumb": {"@id": "https://yoyu.bobochang.cn/daily-budget-app/#breadcrumb"},
+        "datePublished": "2026-12-17",
+        "dateModified": "2026-12-17",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yoyu.bobochang.cn/daily-budget-app/#breadcrumb",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "YOYU", "item": "https://yoyu.bobochang.cn/"},
+          {"@type": "ListItem", "position": 2, "name": "Daily budget app", "item": "https://yoyu.bobochang.cn/daily-budget-app/"}
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://yoyu.bobochang.cn/daily-budget-app/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does YOYU calculate today's available amount?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YOYU starts with the day's baseline from the cycle balance and days until payday, then subtracts today's fixed wish reserve, today's spending, and today's manual deposits. The daily baseline is not recalculated from the remaining balance after each expense."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is today's available the same as my bank balance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Balance is the amount currently available in the YOYU cycle. Today's available is the spending allowance after planned reserves, today's spending, and today's manual deposits. YOYU does not connect to a bank account."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when payday arrives?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YOYU advances the budget cycle when payday arrives, but it does not record salary automatically. Log an income entry or calibrate the balance to your actual amount after the money arrives."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which devices does YOYU support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YOYU supports iPhone on iOS 26.0 or later. The app interface is in Simplified Chinese. There is no iPad, Mac, Android, or web app version in this repository."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="YOYU home">
+        <img class="brand-icon" src="../favicon.svg" alt="" width="30" height="30">
+        <span>YOYU<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-secondary" href="../#features">Features</a>
+        <a href="../#guides">Guides</a>
+        <a class="nav-github" href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="article">
+    <div class="narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../">YOYU</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Daily budget app</span>
+      </nav>
+
+      <header class="article-header">
+        <p class="eyebrow">Daily budget guide</p>
+        <h1>How a daily budget app works: from balance to “today’s available”</h1>
+        <p class="lede">YOYU does not ask you to predict a whole month. It turns the balance you have until payday into a clear spending allowance for today, then updates that allowance as you spend and save.</p>
+        <p class="article-meta">Reviewed <time datetime="2026-12-17">17 Dec 2026</time></p>
+      </header>
+
+      <div class="prose">
+        <p>Daily budgeting works best when the number on the screen answers one question: <strong>how much can I still spend today without breaking the plan?</strong> YOYU keeps three ideas separate so that spending money does not silently rewrite the daily pace.</p>
+
+        <h2>Balance, daily baseline, and today’s available</h2>
+        <ul>
+          <li><strong>Balance</strong> is the amount currently available in the budget cycle. Expenses and actual deposits into wish plans reduce it.</li>
+          <li><strong>Daily baseline</strong> starts from the cycle balance and the days remaining until payday. It is not recalculated from the remaining balance after every expense.</li>
+          <li><strong>Today’s available</strong> starts with the day’s baseline and subtracts today’s fixed wish reserve, today’s spending, and today’s manual deposits.</li>
+        </ul>
+        <p>Creating a fixed-reserve wish plan reserves part of today’s allowance; it does not transfer that money out of your balance immediately. A manual deposit does reduce the balance at the moment you make it.</p>
+
+        <h2>A worked example</h2>
+        <p>Suppose your balance is <strong>¥1,000</strong>, your next payday is in <strong>10 days</strong>, and you create a wish plan with a fixed <strong>¥20</strong> daily reserve. YOYU starts with a ¥100 daily baseline and shows <strong>¥80</strong> available after the reserve.</p>
+        <p>Now record a <strong>¥28.50</strong> expense today. Today’s available becomes <strong>¥51.50</strong>, while your balance becomes <strong>¥971.50</strong>.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">Worked example of today's available amount</caption>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Starting balance</th><td>¥1,000.00</td></tr>
+              <tr><th scope="row">Daily baseline (10 days)</th><td>¥100.00</td></tr>
+              <tr><th scope="row">Fixed wish reserve</th><td>−¥20.00</td></tr>
+              <tr><th scope="row">Expense recorded today</th><td>−¥28.50</td></tr>
+              <tr><th scope="row" class="total">Today’s available</th><td class="total">¥51.50</td></tr>
+              <tr><th scope="row">Balance after spending</th><td>¥971.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The gap between ¥51.50 and ¥971.50 is intentional. The balance is what remains in the ledger; today’s available is what remains of today’s allowance after saving and spending decisions. <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md">Follow the full first-day walkthrough</a> for the exact fields and buttons.</p>
+
+        <h2>What happens when the day or cycle rolls over?</h2>
+        <p>After the day rolls over, YOYU recalculates the daily average from the settled balance and remaining days. Cross-day wish-plan settlement is calculated when the app next loads or refreshes its data. These are bookkeeping allocations; YOYU does not move money in a bank account.</p>
+        <p>When payday arrives, the app advances the cycle but does not automatically record your salary as income. After the money arrives, record an income entry manually or calibrate the balance to the actual amount so it is not counted twice.</p>
+        <blockquote>
+          <p><strong>The useful rule:</strong> check “today’s available” before a purchase, but check “balance” when you want to know what is actually left in the cycle.</p>
+        </blockquote>
+
+        <h2>Tracking net spending and refunds</h2>
+        <p>YOYU’s spending trends cover the last 7 days, the last 14 days, and the current cycle. They aggregate net expenses by natural day and exclude income. Refunds reduce the original transaction date instead of appearing as new income, so a fully refunded expense contributes zero net spending to that day.</p>
+        <figure>
+          <div class="figure-frame">
+            <img src="../media/trend.webp" width="603" height="1311" loading="lazy" decoding="async" alt="YOYU spending trends sheet showing ¥28.50 net spending and 7-day, 14-day, and cycle ranges with synthetic demo data.">
+          </div>
+          <figcaption>Spending trends use synthetic demo data.</figcaption>
+        </figure>
+
+        <h2>What YOYU is and is not</h2>
+        <p>YOYU is a manual, local-first budgeting ledger for iPhone, currently with a Simplified Chinese interface. It does not connect to bank accounts, import statements, move money, or sync across devices through a built-in cloud service. Core bookkeeping works offline; optional AI covers may use the network when enabled. See the <a href="../offline-expense-tracker-iphone/">offline expense tracker guide</a> for the full data boundary.</p>
+
+        <section class="faq-block" aria-labelledby="faq-title">
+          <h2 id="faq-title">Daily budget questions</h2>
+          <div class="faq-list">
+            <article class="faq-item">
+              <h3>How does YOYU calculate today’s available amount?</h3>
+              <p>YOYU starts with the day’s baseline from the cycle balance and days until payday, then subtracts today’s fixed wish reserve, today’s spending, and today’s manual deposits. The daily baseline is not recalculated from the remaining balance after each expense.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Is today’s available the same as my bank balance?</h3>
+              <p>No. Balance is the amount currently available in the YOYU cycle. Today’s available is the spending allowance after planned reserves, today’s spending, and today’s manual deposits. YOYU does not connect to a bank account.</p>
+            </article>
+            <article class="faq-item">
+              <h3>What happens when payday arrives?</h3>
+              <p>YOYU advances the budget cycle when payday arrives, but it does not record salary automatically. Log an income entry or calibrate the balance to your actual amount after the money arrives.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Which devices does YOYU support?</h3>
+              <p>YOYU supports iPhone on iOS 26.0 or later. The app interface is in Simplified Chinese. There is no iPad, Mac, Android, or web app version in this repository.</p>
+            </article>
+          </div>
+        </section>
+
+        <div class="cta-panel">
+          <div>
+            <h2>Try the method with plain numbers</h2>
+            <p>The first-day walkthrough uses a blank simulator and fictional amounts, so you can see every field before entering a real ledger.</p>
+          </div>
+          <div class="actions">
+            <a class="button" href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md">Open the first-day guide</a>
+          </div>
+        </div>
+
+        <section aria-labelledby="related-title">
+          <h2 id="related-title">Related guides</h2>
+          <div class="related-grid">
+            <a class="card card-link" href="../offline-expense-tracker-iphone/">
+              <span class="card-kicker">Offline &amp; privacy</span>
+              <h3>An offline expense tracker for iPhone</h3>
+              <p>What works offline, what stays on the device, and where optional features can use the network.</p>
+              <span class="card-arrow">Read the guide →</span>
+            </a>
+            <a class="card card-link" href="../wishlist-savings-app/">
+              <span class="card-kicker">Wishlist</span>
+              <h3>Wishlist savings inside a daily budget</h3>
+              <p>How fixed reserves, save-all-remaining plans, and manual deposits fit the daily allowance.</p>
+              <span class="card-arrow">Read the guide →</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="../" aria-label="YOYU home">
+          <img class="brand-icon" src="../favicon.svg" alt="" width="30" height="30">
+          <span>YOYU<span class="brand-dot">.</span></span>
+        </a>
+        <p>An open-source, local-first daily budget and expense tracker for iPhone, with a Simplified Chinese interface. No account required.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Project documentation">
+        <a href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.en.md">English README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.md">中文 README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md">First-day guide</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.en.md">FAQ</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md">Privacy</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/verification.md">Verification (Chinese)</a>
+        <a href="../llms.txt">LLM-readable facts</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+    <div class="wrap footer-meta">
+      <span>© 2026 YOYU contributors · GPL-3.0-only</span>
+      <span>Facts reviewed <time datetime="2026-12-17">17 Dec 2026</time></span>
+    </div>
+  </footer>
+</body>
+</html>

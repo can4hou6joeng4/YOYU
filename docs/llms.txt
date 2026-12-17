@@ -1,0 +1,58 @@
+# YOYU
+
+> YOYU is an open-source, local-first daily budget, expense tracker, and wishlist app for iPhone. Its interface is in Simplified Chinese, and its core bookkeeping works offline.
+
+Repository: https://github.com/can4hou6joeng4/YOYU
+Website: https://yoyu.bobochang.cn/
+License: GPL-3.0-only (https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE)
+Facts reviewed: 2026-12-17
+
+## Facts
+
+- Platform: iPhone only, iOS 26.0 or later. Interface language: Simplified Chinese. Built with SwiftUI, SwiftData, and WidgetKit.
+- Distribution: source code only. No App Store listing, signed installer, or prebuilt IPA is provided. The documented source build uses XcodeGen 2.46.0 and runs in Xcode.
+- Storage: no account and no server-side ledger. Budget cycles, transactions, wish plans, owned items, and thumbnails are stored locally; CloudKit is set to `none`.
+- Network boundary: core bookkeeping works offline. "Local-first" does not mean every optional feature is offline.
+- Advertising and analytics: no third-party advertising or analytics SDK.
+- AI covers: off by default in the public build, which contains no `LocalAIConfig.plist` or external-provider keys. Users can optionally try Apple ImagePlayground, subject to device, region, and system support. Custom builds configured with an external image provider may send item or wish names in prompts and download generated images.
+- Data export: the current interface has no CSV or file export. `YoyuRepository.exportJSON` exists for custom builds. Reset deletes app-managed data.
+- Privacy limits: system backups and device migration are managed by iOS; privacy hiding is a UI-layer protection, not database encryption.
+
+## Core features
+
+- **Today's available** calculates today's spending allowance from the cycle balance, next payday, and planned savings. It supports future start dates and cycles that have not started yet.
+- **Expense and income entry** uses a decimal keypad with optional tags. Transactions support details, refunds, swipe-to-delete, and long-press tag editing. Spending trends cover the last 7 days, the last 14 days, and the current cycle; refunds apply to the original transaction date, and privacy hiding affects trend display.
+- **Wish plans** track a target and daily reserve using either a fixed daily reserve or the save-all-remaining mode. They show an estimated completion time and allow manual deposits.
+- **Owned items** record purchase price and date, calculate holding days by calendar day and average daily cost, and do not deduct the purchase from the ledger balance again.
+- **Collection view** offers waterfall and list layouts, local photo covers, and code-drawn semantic fallback covers.
+- **Widgets** provide a small 2×2 overview and a medium 4×2 numeric keypad. App Groups/Keychain sharing permissions are not preconfigured; local fallback does not synchronize the app and widget, and the independent widget process and shared-permission flow are explicitly unverified.
+
+## Verification and limits
+
+- The repository documents local verification on Xcode 27.2, XcodeGen 2.46.0, iPhone 17 Pro, and iOS Simulator 26.5: 22 Swift Testing unit tests and 2 XCUITest end-to-end flows passed.
+- The repository documents remote CI on `macos-26` / Xcode 26.6 / iPhone 17 Pro / iOS Simulator 26.5 passing the build, unit tests, UI tests, and public-bundle checks. CI retries a failed test once, so a green run reports the final successful iteration rather than proving that every first attempt passed.
+- Maintainers state that the current version has undergone physical-device verification; detailed device and per-item results are not published in the repository.
+- These results describe the source version at the time of `docs/verification.md`; later commits do not automatically inherit them. Automated tests do not replace verification of independent widget-process sharing.
+- UI tests reset the selected simulator's YOYU data and use synthetic data.
+
+## Documentation
+
+- [YOYU website](https://yoyu.bobochang.cn/)
+- [Daily budget app guide](https://yoyu.bobochang.cn/daily-budget-app/)
+- [Offline expense tracker for iPhone](https://yoyu.bobochang.cn/offline-expense-tracker-iphone/)
+- [Wishlist savings app](https://yoyu.bobochang.cn/wishlist-savings-app/)
+- [Owned-items cost per day](https://yoyu.bobochang.cn/owned-items-cost-per-day/)
+- [README (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/README.md)
+- [README (English)](https://github.com/can4hou6joeng4/YOYU/blob/main/README.en.md)
+- [First-day guide (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.md)
+- [First-day guide (English)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md)
+- [FAQ (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.md)
+- [FAQ (English)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.en.md)
+- [Privacy and data boundaries (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.md)
+- [Privacy and data boundaries (English)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md)
+- [Development and verification (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/development.md)
+- [Verification status (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/verification.md)
+- [Assets and demo media (Chinese)](https://github.com/can4hou6joeng4/YOYU/blob/main/docs/assets.md)
+- [Contributing](https://github.com/can4hou6joeng4/YOYU/blob/main/CONTRIBUTING.md)
+- [Security policy](https://github.com/can4hou6joeng4/YOYU/blob/main/SECURITY.md)
+- [License](https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE)

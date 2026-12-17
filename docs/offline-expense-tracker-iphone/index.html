@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Offline Expense Tracker for iPhone — YOYU</title>
+  <meta name="description" content="YOYU is an open-source, local-first expense tracker for iPhone. Core bookkeeping works offline with no account, no ads, and no analytics SDK.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yoyu.bobochang.cn/offline-expense-tracker-iphone/">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="YOYU">
+  <meta property="og:title" content="Offline expense tracker for iPhone — YOYU">
+  <meta property="og:description" content="Local-first bookkeeping with no account, no ads, and no analytics SDK. See what works offline and where optional AI can use the network.">
+  <meta property="og:url" content="https://yoyu.bobochang.cn/offline-expense-tracker-iphone/">
+  <meta property="og:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="YOYU social card showing a local-first budget app on an iPhone.">
+  <meta property="article:modified_time" content="2026-12-17">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline expense tracker for iPhone — YOYU">
+  <meta name="twitter:description" content="Local-first bookkeeping with no account, no ads, and no analytics SDK. See what works offline and where optional AI can use the network.">
+  <meta name="twitter:image" content="https://yoyu.bobochang.cn/media/social-card.png">
+  <meta name="twitter:image:alt" content="YOYU social card showing a daily budget on an iPhone.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://yoyu.bobochang.cn/#website",
+        "url": "https://yoyu.bobochang.cn/",
+        "name": "YOYU"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/#webpage",
+        "url": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/",
+        "name": "Offline Expense Tracker for iPhone — YOYU",
+        "description": "YOYU is an open-source, local-first expense tracker for iPhone. Core bookkeeping works offline with no account, no ads, and no analytics SDK.",
+        "isPartOf": {"@id": "https://yoyu.bobochang.cn/#website"},
+        "breadcrumb": {"@id": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/#breadcrumb"},
+        "datePublished": "2026-12-17",
+        "dateModified": "2026-12-17",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/#breadcrumb",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "YOYU", "item": "https://yoyu.bobochang.cn/"},
+          {"@type": "ListItem", "position": 2, "name": "Offline expense tracker for iPhone", "item": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/"}
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://yoyu.bobochang.cn/offline-expense-tracker-iphone/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does YOYU work without an internet connection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Core bookkeeping works offline: budgets, transactions, wish plans, owned items, and spending trends use local storage. Optional AI covers may use the network when enabled, and system backups or network behavior are managed by iOS."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is a local-first app always completely offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Local-first means the core ledger is stored on the device and does not require an account. YOYU turns AI covers off by default in the public build. A custom build configured with an external image provider can send item or wish names in prompts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does YOYU connect to a bank or import transactions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. YOYU does not connect to bank accounts, read bank statements, or automatically import transactions. Entries are recorded manually, including quick entries from the Home Screen widget."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does YOYU sync across devices or to the cloud?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YOYU has no built-in cloud or multi-device sync. CloudKit is off, and there is no server-side ledger. iOS manages system backups and device migration separately from in-app sync."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="YOYU home">
+        <img class="brand-icon" src="../favicon.svg" alt="" width="30" height="30">
+        <span>YOYU<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-secondary" href="../#features">Features</a>
+        <a href="../#guides">Guides</a>
+        <a class="nav-github" href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="article">
+    <div class="narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../">YOYU</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Offline expense tracker</span>
+      </nav>
+
+      <header class="article-header">
+        <p class="eyebrow">Offline &amp; privacy guide</p>
+        <h1>An offline expense tracker for iPhone, with local-first storage</h1>
+        <p class="lede">YOYU keeps budgeting personal and simple: no account, no bank connection, no ads or analytics SDK, and core bookkeeping that works offline. Here is exactly what stays on the device and where an optional feature can use the network.</p>
+        <p class="article-meta">Reviewed <time datetime="2026-12-17">17 Dec 2026</time></p>
+      </header>
+
+      <div class="prose">
+        <p><strong>Local-first</strong> means the ledger lives on your iPhone and does not need a server to work. It does not mean every optional feature can never touch the network. YOYU documents the difference instead of making a blanket “100% offline” claim.</p>
+
+        <h2>What works offline</h2>
+        <ul>
+          <li>Setting up a budget cycle with your starting balance, start date, and next payday.</li>
+          <li>Recording expenses and income, editing tags, applying refunds, and reviewing details.</li>
+          <li>Viewing spending trends for the last 7 days, 14 days, or the current cycle.</li>
+          <li>Creating wishlist savings plans, viewing estimates, and making manual deposits.</li>
+          <li>Tracking owned items and calculating their average cost per day.</li>
+        </ul>
+        <p>These features use a local SwiftData store, with CloudKit set to <code>none</code>. Cover thumbnails are stored in the app’s local container.</p>
+
+        <h2>What stays on your device</h2>
+        <ul>
+          <li>Budget cycles, transactions, wish plans, owned items, and local cover thumbnails.</li>
+          <li>There is no account, no server-side ledger, no third-party advertising SDK, and no analytics SDK.</li>
+          <li>Photo covers are saved locally after you choose them; default covers are drawn in code.</li>
+          <li>Privacy hiding is a UI-layer protection, not database encryption. Use your device lock and backup protections as well.</li>
+        </ul>
+
+        <h2>Where the network can enter</h2>
+        <p>AI covers are the optional exception. They are off by default in the public build, which contains no local AI configuration or external-provider keys. If you choose to try Apple ImagePlayground in Settings, availability and offline behavior depend on the device, region, and system, and it is not guaranteed to work on every device or entirely offline.</p>
+        <p>The code also retains support for external image providers. A custom build with valid provider configuration can put an item or wish name into a cover prompt, send a request to the configured provider, and download the returned image. That request does not need the whole ledger, but a name can still contain personal information, and external providers may log prompts or request metadata or charge fees.</p>
+        <p>System backups and device migration are managed by iOS and are separate from in-app sync. The app does not provide a server-side copy of your ledger.</p>
+
+        <h2>Privacy and data at a glance</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">YOYU privacy and data facts in the public build</caption>
+            <thead>
+              <tr><th scope="col">Question</th><th scope="col">YOYU public build</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Account required</th><td>No</td></tr>
+              <tr><th scope="row">Server-side ledger</th><td>None</td></tr>
+              <tr><th scope="row">CloudKit sync</th><td>Off</td></tr>
+              <tr><th scope="row">Ads or analytics SDK</th><td>None</td></tr>
+              <tr><th scope="row">Core bookkeeping offline</th><td>Yes</td></tr>
+              <tr><th scope="row">AI covers</th><td>Off by default; optional network</td></tr>
+              <tr><th scope="row">Bank connection or import</th><td>None; manual entry</td></tr>
+              <tr><th scope="row">Built-in multi-device sync</th><td>None</td></tr>
+              <tr><th scope="row">Widget sharing</th><td>Needs shared-permission setup; flow not yet verified</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>What YOYU does not do</h2>
+        <ul>
+          <li><strong>It does not connect to banks.</strong> YOYU does not read bank statements or import transactions automatically; you enter them manually, including quick entries from the widget.</li>
+          <li><strong>It does not sync across devices.</strong> There is no built-in cloud or multi-device sync, and the project is iPhone-only with a Simplified Chinese interface.</li>
+          <li><strong>It does not export from the current interface.</strong> There is no CSV or file export button. <code>YoyuRepository.exportJSON</code> exists in source for custom builds.</li>
+          <li><strong>It is not a signed download yet.</strong> The repository provides source code, not an App Store listing, signed installer, or prebuilt IPA.</li>
+        </ul>
+        <p>Resetting YOYU deletes the data managed by the app, so export or back up anything you need first. The complete data-boundary notes are in the <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md">privacy and data document</a>.</p>
+
+        <h2>Widgets need an explicit security boundary</h2>
+        <p>The repository includes a small overview widget and a medium keypad widget. The public project does not preconfigure App Groups or signing entitlements. If shared access is available, storage uses a shared container or Keychain; otherwise each process falls back to its own local directory. <strong>That local fallback does not synchronize the app and widget.</strong> Sharing between the independent widget process and the app, including on a physical device, has not yet been verified.</p>
+
+        <section class="faq-block" aria-labelledby="faq-title">
+          <h2 id="faq-title">Offline and privacy questions</h2>
+          <div class="faq-list">
+            <article class="faq-item">
+              <h3>Does YOYU work without an internet connection?</h3>
+              <p>Core bookkeeping works offline: budgets, transactions, wish plans, owned items, and spending trends use local storage. Optional AI covers may use the network when enabled, and system backups or network behavior are managed by iOS.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Is a local-first app always completely offline?</h3>
+              <p>No. Local-first means the core ledger is stored on the device and does not require an account. YOYU turns AI covers off by default in the public build. A custom build configured with an external image provider can send item or wish names in prompts.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Does YOYU connect to a bank or import transactions?</h3>
+              <p>No. YOYU does not connect to bank accounts, read bank statements, or automatically import transactions. Entries are recorded manually, including quick entries from the Home Screen widget.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Does YOYU sync across devices or to the cloud?</h3>
+              <p>YOYU has no built-in cloud or multi-device sync. CloudKit is off, and there is no server-side ledger. iOS manages system backups and device migration separately from in-app sync.</p>
+            </article>
+          </div>
+        </section>
+
+        <div class="cta-panel">
+          <div>
+            <h2>Read the source, not just the claim</h2>
+            <p>YOYU is licensed under GPL-3.0-only. Review the source, privacy notes, and build instructions on GitHub.</p>
+          </div>
+          <div class="actions">
+            <a class="button" href="https://github.com/can4hou6joeng4/YOYU">View YOYU on GitHub</a>
+          </div>
+        </div>
+
+        <section aria-labelledby="related-title">
+          <h2 id="related-title">Related guides</h2>
+          <div class="related-grid">
+            <a class="card card-link" href="../daily-budget-app/">
+              <span class="card-kicker">Daily budget</span>
+              <h3>How a daily budget app works</h3>
+              <p>See how balance and payday become a daily allowance, with a worked example.</p>
+              <span class="card-arrow">Read the guide →</span>
+            </a>
+            <a class="card card-link" href="../wishlist-savings-app/">
+              <span class="card-kicker">Wishlist</span>
+              <h3>Wishlist savings inside a daily budget</h3>
+              <p>How fixed reserves, save-all-remaining plans, and manual deposits fit the daily allowance.</p>
+              <span class="card-arrow">Read the guide →</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="../" aria-label="YOYU home">
+          <img class="brand-icon" src="../favicon.svg" alt="" width="30" height="30">
+          <span>YOYU<span class="brand-dot">.</span></span>
+        </a>
+        <p>An open-source, local-first daily budget and expense tracker for iPhone, with a Simplified Chinese interface. No account required.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Project documentation">
+        <a href="https://github.com/can4hou6joeng4/YOYU">GitHub</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.en.md">English README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/README.md">中文 README</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/first-day.en.md">First-day guide</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/faq.en.md">FAQ</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/privacy.en.md">Privacy</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/docs/verification.md">Verification (Chinese)</a>
+        <a href="../llms.txt">LLM-readable facts</a>
+        <a href="https://github.com/can4hou6joeng4/YOYU/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+    <div class="wrap footer-meta">
+      <span>© 2026 YOYU contributors · GPL-3.0-only</span>
+      <span>Facts reviewed <time datetime="2026-12-17">17 Dec 2026</time></span>
+    </div>
+  </footer>
+</body>
+</html>

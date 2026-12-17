@@ -5,6 +5,7 @@
 - 原生 App 的语义占位封面由 SwiftUI 图形、渐变和系统 SF Symbols 绘制，不依赖私人照片。
 - AppIcon 是素材排除政策的明确例外，沿用已打包版本的原有图标，保留在 Asset Catalog 中。
 - `docs/media/` 中的 App 截图／GIF 使用模拟器和 UI 测试合成数据；并非首次安装预置账本。
+- `docs/` 下的静态主题页、`style.css` 与 `favicon.svg` 为原创文档站点素材，不加载外部字体、脚本或统计服务，采用 `GPL-3.0-only`。
 - 项目原创代码、公共文档、保留的 AppIcon 与合成演示采用 `GPL-3.0-only`，见 [LICENSE](../LICENSE)。
 
 Apple 系统框架、系统字体、SF Symbols 与平台外观由各自条款管理，不因本项目声明而变为 GPL 素材。不得提交无权再分发的字体、照片、标志或第三方资源。

@@ -1,12 +1,21 @@
 # YOYU
 
-[简体中文](README.md) · [Demo](#demo) · [First-day example](#a-first-day-example) · [FAQ](docs/faq.en.md) · [Run from source](#run-from-source)
+[简体中文](README.md) · [Website](https://yoyu.bobochang.cn/) · [At a glance](#at-a-glance) · [Demo](#demo) · [First-day example](#a-first-day-example) · [FAQ](docs/faq.en.md) · [Run from source](#run-from-source)
 
 **Know how much you can spend today. Save a little for what you want next.**
 
-YOYU is a local-first daily budget and wishlist app for iPhone. It turns the balance you have until your next payday into a daily allowance, so you can decide what to spend today without managing a spreadsheet.
+YOYU is an **open-source, local-first** daily budget app and expense tracker for iPhone. It turns the balance you have until your next payday into a daily allowance, helps you save for wishlist goals, and tracks the cost per day of things you already own. No account is required, and core bookkeeping works offline.
 
 Built with SwiftUI, SwiftData, and WidgetKit for iOS 26 or later. The app interface is in Simplified Chinese.
+
+## At a glance
+
+| Item | Current state |
+| --- | --- |
+| Platform and language | iPhone, iOS 26.0 or later, Simplified Chinese interface |
+| License | GPL-3.0-only (open source) |
+| Data and network | Local SwiftData, no account, CloudKit sync off; no ads or analytics SDKs; AI covers off by default and may use network services when enabled |
+| Installation | Source only; build with Xcode. No App Store release or signed installer yet |
 
 ## Demo
 
@@ -26,7 +35,7 @@ Built with SwiftUI, SwiftData, and WidgetKit for iOS 26 or later. The app interf
 
 Start with a balance of ¥1,000 and set your next payday 10 days from today. YOYU gives you ¥100.00 to spend today. Create a wishlist goal with a fixed daily reserve of ¥20, then log a ¥28.50 expense on the same day: you now have **¥51.50 to spend today**, while your **balance is ¥971.50**. The ¥20 is reserved for today, not transferred to the goal when you create it.
 
-The [first-day guide in Simplified Chinese](docs/first-day.md) shows the exact fields and buttons.
+The [first-day guide](docs/first-day.en.md) (also available in [Simplified Chinese](docs/first-day.md)) shows the exact fields and buttons.
 
 ## Run from source
 
@@ -43,6 +52,8 @@ In Xcode, select the `Yoyu` scheme and an iPhone simulator, then press Run. The 
 
 ## Privacy and contributions
 
-No account is required, and the ledger stays on the device without CloudKit sync. Optional AI-generated covers are off by default in the public build and may use network services when enabled. See the [privacy notes (Chinese)](docs/privacy.md).
+No account is required, and the ledger stays on the device without CloudKit sync. Optional AI-generated covers are off by default in the public build and may use network services when enabled. See the [privacy and data notes](docs/privacy.en.md).
 
 YOYU is licensed under [GPL-3.0-only](LICENSE). See the [contribution guide](CONTRIBUTING.md) for changes and bug reports, or the [security policy](SECURITY.md) for private vulnerability reporting.
+
+Read next: [First-day guide](docs/first-day.en.md) · [FAQ](docs/faq.en.md) · [Privacy and data](docs/privacy.en.md) · [Verification status (Chinese)](docs/verification.md) · [Development and verification (Chinese)](docs/development.md) · [Assets and demos (Chinese)](docs/assets.md) · [Security policy](SECURITY.md) · [llms.txt (facts for AI assistants)](docs/llms.txt)
