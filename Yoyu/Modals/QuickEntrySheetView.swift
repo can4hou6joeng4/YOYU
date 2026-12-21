@@ -288,41 +288,74 @@ struct QuickEntrySheetView: View {
                     }
                 }
 
-                if hasExpressionOperator && amountCents > 0 {
-                    Button {
-                        amountText = NumericExpressionInput.apply(key: "=", to: amountText)
-                    } label: {
-                        Text("= \(MoneyFormatter.currency(cents: amountCents))")
-                            .yoyuFont(size: 13, weight: .bold, design: .rounded, relativeTo: .footnote)
-                            .monospacedDigit()
-                            .foregroundStyle(YoyuColor.lavenderText)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(YoyuColor.lavenderSurface))
-                    }
-                    .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.96))
-                }
-
-                if amountCents > 0, entryType == .expense, model.snapshot.displayState != .pending {
-                    let projected = model.snapshot.todayAvailableCents - amountCents
-                    HStack(spacing: 6) {
-                        Image(systemName: projected < 0 ? "exclamationmark.triangle.fill" : "sparkles")
-                            .yoyuFont(size: 11, weight: .semibold, relativeTo: .caption2)
-                        Text(projected < 0
-                             ? "记账后今日超支 \(MoneyFormatter.currency(cents: abs(projected)))"
-                             : "记账后今日还可花 \(MoneyFormatter.currency(cents: projected))")
+                // Fixed-height readout slot prevents keypad vertical jump on first digit
+                ZStack {
+                    if hasExpressionOperator && amountCents > 0 {
+                        Button {
+                            amountText = NumericExpressionInput.apply(key: "=", to: amountText)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text("= \(MoneyFormatter.currency(cents: amountCents))")
+                                    .fontWeight(.bold)
+                                if entryType == .expense, model.snapshot.displayState != .pending {
+                                    let projected = model.snapshot.todayAvailableCents - amountCents
+                                    Text(projected < 0
+                                         ? "· 超支 \(MoneyFormatter.currency(cents: abs(projected)))"
+                                         : "· 余 \(MoneyFormatter.currency(cents: projected))")
+                                }
+                            }
+                            .yoyuFont(size: 12, weight: .medium, design: .rounded, relativeTo: .caption)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
+                            .foregroundStyle(YoyuColor.lavenderText)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(YoyuColor.lavenderSurface))
+                        }
+                        .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.96))
+                    } else if entryType == .expense, model.snapshot.displayState != .pending {
+                        let hasAmount = amountCents > 0
+                        let projected = model.snapshot.todayAvailableCents - amountCents
+                        let isOverspent = projected < 0
+                        HStack(spacing: 6) {
+                            Image(systemName: isOverspent ? "exclamationmark.triangle.fill" : "sparkles")
+                                .yoyuFont(size: 11, weight: .semibold, relativeTo: .caption2)
+                            if hasAmount {
+                                Text(isOverspent
+                                     ? "记账后今日超支 \(MoneyFormatter.currency(cents: abs(projected)))"
+                                     : "记账后今日还可花 \(MoneyFormatter.currency(cents: projected))")
+                            } else {
+                                Text(isOverspent
+                                     ? "今日已超支 \(MoneyFormatter.currency(cents: abs(projected)))"
+                                     : "今日还可花 \(MoneyFormatter.currency(cents: projected))")
+                            }
+                        }
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .yoyuFont(size: 11.5, weight: .medium, relativeTo: .caption)
+                        .foregroundStyle(isOverspent ? YoyuColor.coralText : (hasAmount ? YoyuColor.lavenderText : YoyuColor.ink3))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule().fill(isOverspent ? YoyuColor.coral.opacity(0.12) : (hasAmount ? YoyuColor.lavenderSurface : YoyuColor.surface))
+                        )
+                    } else if entryType == .income {
+                        Text(amountCents > 0
+                             ? "将计入本周期可用余额 +\(MoneyFormatter.currency(cents: amountCents))"
+                             : "收入将自动计入本周期可用余额")
+                            .yoyuFont(size: 11.5, weight: .medium, relativeTo: .caption)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundStyle(amountCents > 0 ? YoyuColor.sage : YoyuColor.ink3)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(YoyuColor.surface))
                     }
-                    .yoyuFont(size: 11.5, weight: .medium, relativeTo: .caption)
-                    .foregroundStyle(projected < 0 ? YoyuColor.coralText : YoyuColor.lavenderText)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule().fill(projected < 0 ? YoyuColor.coral.opacity(0.12) : YoyuColor.lavenderSurface)
-                    )
                 }
+                .frame(height: 28)
 
                 TextField(selectedCategory.isEmpty ? "备注（可选）" : "备注（\(selectedCategory)，可选）", text: $noteText)
                     .yoyuFont(size: 14, relativeTo: .subheadline)

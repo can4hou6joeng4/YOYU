@@ -186,4 +186,90 @@ struct DailySpendingSeriesTests {
         #expect(series.activeDaysCount == 0)
         #expect(series.cycleElapsedDays == 3)
     }
+
+    @Test("可按发薪日锚点回溯此前历史周期并按完整周期聚合支出趋势")
+    func buildsHistoricalCyclesAndAggregatesPreviousCycleSeries() {
+        // 当前周期：2026-12-21 ~ 2027-01-21（1月周期）
+        let currentCycle = makeCycle(
+            cycleName: "1月周期",
+            cycleStartDate: shanghaiDate(2026, 12, 21, hour: 0),
+            paydayDate: shanghaiDate(2027, 1, 21, hour: 0),
+            currentBalanceCents: 300_000
+        )
+        let records: [TransactionRecord] = [
+            // 当前周期支出
+            TransactionRecord(type: .expense, category: "餐饮", amountCents: 2_850, createdAt: shanghaiDate(2026, 12, 21, hour: 12)),
+            // 上一周期（11/21 ~ 12/20，12月周期）支出与部分退款
+            TransactionRecord(type: .expense, category: "餐饮", amountCents: 8_000, refundedCents: 1_500, createdAt: shanghaiDate(2026, 12, 5, hour: 19)),
+            TransactionRecord(type: .expense, category: "购物", amountCents: 12_000, createdAt: shanghaiDate(2026, 11, 21, hour: 10)),
+            // 再上一周期（10/21 ~ 11/20，11月周期）支出
+            TransactionRecord(type: .expense, category: "出行", amountCents: 4_500, createdAt: shanghaiDate(2026, 10, 28, hour: 9)),
+            // 收入不计入支出趋势
+            TransactionRecord(type: .income, category: "奖金", amountCents: 50_000, createdAt: shanghaiDate(2026, 11, 25, hour: 9)),
+        ]
+
+        let cycles = DailySpendingSeriesBuilder.availableCycles(
+            records: records,
+            currentCycle: currentCycle,
+            calendar: cal
+        )
+        #expect(cycles.count == 3)
+        #expect(cycles[0].isCurrent)
+        #expect(cycles[0].name == "1月周期")
+        #expect(cycles[1].name == "2026年12月周期")
+        #expect(cycles[1].startDate == shanghaiDate(2026, 11, 21, hour: 0))
+        #expect(cycles[1].paydayDate == shanghaiDate(2026, 12, 21, hour: 0))
+        #expect(cycles[2].name == "2026年11月周期")
+        #expect(cycles[2].startDate == shanghaiDate(2026, 10, 21, hour: 0))
+        #expect(cycles[2].paydayDate == shanghaiDate(2026, 11, 21, hour: 0))
+
+        let prevSeries = DailySpendingSeriesBuilder.build(
+            records: records,
+            cycleWindow: cycles[1],
+            range: .fullCycle,
+            now: shanghaiDate(2026, 12, 21, hour: 21),
+            calendar: cal
+        )
+        #expect(prevSeries.points.count == 30)
+        #expect(prevSeries.points.first?.day == shanghaiDate(2026, 11, 21, hour: 0))
+        #expect(prevSeries.points.last?.day == shanghaiDate(2026, 12, 20, hour: 0))
+        #expect(prevSeries.cycleElapsedDays == 30)
+        #expect(prevSeries.cycleTotalExpenseCents == 18_500)
+        #expect(prevSeries.totalNetExpenseCents == 18_500)
+        #expect(prevSeries.cycleActiveDaysCount == 2)
+        #expect(prevSeries.cycleMaxDayExpenseCents == 12_000)
+
+        let olderSeries = DailySpendingSeriesBuilder.build(
+            records: records,
+            cycleWindow: cycles[2],
+            range: .fullCycle,
+            now: shanghaiDate(2026, 12, 21, hour: 21),
+            calendar: cal
+        )
+        #expect(olderSeries.points.count == 31)
+        #expect(olderSeries.cycleTotalExpenseCents == 4_500)
+        #expect(olderSeries.cycleActiveDaysCount == 1)
+    }
+
+    @Test("没有此前周期支出时仅返回当前周期且月末锚点跨二月回溯准确")
+    func handlesNoPriorExpensesAndMonthEndAnchorRollback() {
+        let febEndCycle = makeCycle(
+            cycleName: "3月周期",
+            cycleStartDate: shanghaiDate(2026, 2, 28, hour: 0),
+            paydayDate: shanghaiDate(2026, 3, 31, hour: 0),
+            currentBalanceCents: 200_000
+        )
+        let onlyCurrent = DailySpendingSeriesBuilder.availableCycles(
+            records: [],
+            currentCycle: febEndCycle,
+            calendar: cal
+        )
+        #expect(onlyCurrent.count == 1)
+        #expect(onlyCurrent[0].isCurrent)
+
+        let prevPayday = cal.previousPayday(before: shanghaiDate(2026, 3, 31, hour: 0), anchorDay: 31)
+        #expect(prevPayday == shanghaiDate(2026, 2, 28, hour: 0))
+        let prevPrevPayday = cal.previousPayday(before: prevPayday, anchorDay: 31)
+        #expect(prevPrevPayday == shanghaiDate(2026, 1, 31, hour: 0))
+    }
 }

@@ -49,6 +49,34 @@ public struct BudgetCalendar: Sendable {
         return startOfDay(calendar.date(from: components) ?? nextMonth)
     }
 
+    public func previousPayday(before date: Date, anchorDay: Int) -> Date {
+        let safeAnchor = min(max(anchorDay, 1), 31)
+        let day = startOfDay(date)
+        let monthStart = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: day)
+        ) ?? day
+
+        if let currentMonthRange = calendar.range(of: .day, in: .month, for: monthStart) {
+            var sameMonthComps = calendar.dateComponents([.year, .month], from: monthStart)
+            sameMonthComps.day = min(safeAnchor, currentMonthRange.count)
+            if let sameMonthAnchor = calendar.date(from: sameMonthComps) {
+                let normalized = startOfDay(sameMonthAnchor)
+                if normalized < day {
+                    return normalized
+                }
+            }
+        }
+
+        guard let prevMonth = calendar.date(byAdding: .month, value: -1, to: monthStart),
+              let prevDayRange = calendar.range(of: .day, in: .month, for: prevMonth) else {
+            return .distantPast
+        }
+
+        var prevComps = calendar.dateComponents([.year, .month], from: prevMonth)
+        prevComps.day = min(safeAnchor, prevDayRange.count)
+        return startOfDay(calendar.date(from: prevComps) ?? prevMonth)
+    }
+
     public func anchorDay(for payday: Date) -> Int {
         calendar.component(.day, from: payday)
     }
