@@ -340,11 +340,17 @@ public enum WidgetQuickEntryStore {
     }
 
     @discardableResult
-    public static func commitDraft(now: Date = Date()) -> PendingWidgetEntry? {
+    public static func commitDraft(category: String = "", now: Date = Date()) -> PendingWidgetEntry? {
         var state = loadState()
         let cents = NumericAmountInput.cents(from: state.draftText)
         guard cents > 0 else { return nil }
-        let entry = PendingWidgetEntry(amountCents: cents, createdAt: now)
+        let cleanCategory = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        let entry = PendingWidgetEntry(
+            amountCents: cents,
+            category: cleanCategory,
+            note: cleanCategory.isEmpty ? "桌面小组件" : "",
+            createdAt: now
+        )
         state.draftText = ""
         state.pendingEntries.append(entry)
         state.updatedAt = now
@@ -392,15 +398,28 @@ public enum WidgetQuickEntryStore {
         }
 
         let todayStart = calendar.startOfDay(now)
-        let pendingCents = quick.pendingEntries
-            .filter { $0.createdAt >= todayStart }
-            .reduce(0) { $0 + $1.amountCents }
+        let todayPending = quick.pendingEntries.filter { $0.createdAt >= todayStart }
+        let pendingCents = todayPending.reduce(0) { $0 + $1.amountCents }
 
         guard pendingCents > 0 else {
             return (adjusted, quick)
         }
 
         adjusted.todayAvailableCents = base.todayAvailableCents - pendingCents
+        adjusted.todaySpentCents = base.todaySpentCents + pendingCents
+        adjusted.cycleRemainingCents = base.cycleRemainingCents - pendingCents
+        let pendingSummaries = todayPending
+            .sorted { $0.createdAt > $1.createdAt }
+            .map { entry in
+                WidgetRecordSummary(
+                    id: entry.id,
+                    title: entry.category.isEmpty ? "桌面直录" : entry.category,
+                    amountCents: entry.amountCents,
+                    isIncome: false,
+                    createdAt: entry.createdAt
+                )
+            }
+        adjusted.recentRecords = Array((pendingSummaries + base.recentRecords).prefix(4))
         if base.freeBaselineCents > 0 {
             adjusted.remainingRatio = min(
                 1.0,

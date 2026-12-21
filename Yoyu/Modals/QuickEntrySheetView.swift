@@ -3,12 +3,16 @@ import YoyuCore
 
 private struct QuickKeypadButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var fill: Color?
+    var pressedFill: Color?
 
     func makeBody(configuration: Configuration) -> some View {
+        let baseFill = fill ?? YoyuColor.keypadKey
+        let activeFill = pressedFill ?? YoyuColor.keypadKeyPressed
         configuration.label
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(configuration.isPressed ? YoyuColor.keypadKeyPressed : YoyuColor.keypadKey)
+                    .fill(configuration.isPressed ? activeFill : baseFill)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .strokeBorder(YoyuColor.cardBorder, lineWidth: 0.75)
@@ -36,6 +40,7 @@ struct QuickEntrySheetView: View {
 
     @State private var entryType: EntryType = .expense
     @State private var selectedCategory: String = ""
+    @State private var showAllTags = false
     @State private var showCustomTagInput = false
     @State private var customTagDraft = ""
     @State private var localCustomTags: [String] = []
@@ -44,6 +49,8 @@ struct QuickEntrySheetView: View {
     @State private var noteText: String = ""
     @State private var isSubmitting = false
     @FocusState private var focusedField: Field?
+
+    private let collapsedTagLimit = 7
 
     private var categories: [String] {
         var seen = Set<String>()
@@ -57,13 +64,29 @@ struct QuickEntrySheetView: View {
         return result
     }
 
+    private var visibleCategories: [String] {
+        if showAllTags || categories.count <= collapsedTagLimit {
+            return categories
+        }
+        var slice = Array(categories.prefix(collapsedTagLimit))
+        if !selectedCategory.isEmpty, !slice.contains(selectedCategory) {
+            slice.removeLast()
+            slice.append(selectedCategory)
+        }
+        return slice
+    }
+
+    private var hasExpressionOperator: Bool {
+        NumericExpressionInput.hasOperator(amountText)
+    }
+
     private var amountCents: Int {
-        NumericAmountInput.cents(from: amountText)
+        NumericExpressionInput.evaluateCents(from: amountText)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Top bar: Aeris soft circular dismiss + segmented 支出/收入 capsule
+            // Top bar: segmented 支出/收入 capsule + dismiss
             HStack(alignment: .center) {
                 Color.clear.frame(width: 44, height: 44)
 
@@ -78,6 +101,7 @@ struct QuickEntrySheetView: View {
                         customTagDraft = ""
                         localCustomTags = []
                         showCustomTagInput = false
+                        showAllTags = false
                     }
                     tabButton("收入", active: entryType == .income) {
                         withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86)) {
@@ -87,6 +111,7 @@ struct QuickEntrySheetView: View {
                         customTagDraft = ""
                         localCustomTags = []
                         showCustomTagInput = false
+                        showAllTags = false
                     }
                 }
                 .padding(3)
@@ -111,95 +136,72 @@ struct QuickEntrySheetView: View {
             .padding(.horizontal, 22)
             .padding(.bottom, 8)
 
-            // Scrollable optional pill tags (default empty; tap again to deselect) + custom tag
-            HStack(spacing: 4) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 7) {
-                        ForEach(categories, id: \.self) { cat in
-                            let isSelected = selectedCategory == cat
-                            Button {
-                                focusedField = nil
-                                selectedCategory = isSelected ? "" : cat
-                            } label: {
-                                Text(cat)
-                                    .yoyuFont(size: 13, weight: isSelected ? .semibold : .medium, relativeTo: .footnote)
-                                    .foregroundStyle(isSelected ? YoyuColor.ink1 : YoyuColor.ink2)
-                                    .lineLimit(1)
-                                    .fixedSize()
-                                    .padding(.horizontal, 12)
-                                    .frame(height: 32)
-                                    .background(
-                                        Capsule().fill(YoyuColor.surface)
-                                    )
-                                    .overlay(
-                                        Capsule().strokeBorder(isSelected ? YoyuColor.ink1 : Color.clear, lineWidth: 1)
-                                    )
-                                    .yoyuHitTarget(minHeight: 44)
-                            }
-                            .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.95))
-                            .simultaneousGesture(
-                                LongPressGesture(minimumDuration: 0.45).onEnded { _ in
-                                    focusedField = nil
-                                    pendingDeleteTag = TagToDelete(name: cat)
-                                }
-                            )
-                            .accessibilityAddTraits(isSelected ? .isSelected : [])
-                            .accessibilityLabel(cat)
-                            .accessibilityHint("轻点选中，长按删除标签")
-                            .accessibilityAction(named: "删除标签") {
-                                removeTag(cat)
-                            }
-                            .accessibilityIdentifier("quick-add-tag-\(cat)")
-                        }
+            // Compact adaptive tag grid with inline expand for more & custom tag
+            VStack(alignment: .leading, spacing: 8) {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 66), spacing: 7, alignment: .leading)],
+                    alignment: .leading,
+                    spacing: 7
+                ) {
+                    ForEach(visibleCategories, id: \.self) { cat in
+                        tagPill(cat)
+                    }
 
+                    if categories.count > collapsedTagLimit {
                         Button {
                             withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.88)) {
-                                showCustomTagInput.toggle()
-                            }
-                            if showCustomTagInput {
-                                focusedField = .customTag
-                            } else {
-                                customTagDraft = ""
-                                focusedField = nil
+                                showAllTags.toggle()
                             }
                         } label: {
                             HStack(spacing: 3) {
-                                Image(systemName: showCustomTagInput ? "xmark" : "plus")
-                                    .yoyuFont(size: 11, weight: .semibold, relativeTo: .caption2)
-                                Text("标签")
+                                Text(showAllTags ? "收起" : "更多(\(categories.count - collapsedTagLimit))")
+                                Image(systemName: showAllTags ? "chevron.up" : "chevron.down")
+                                    .yoyuFont(size: 10, weight: .semibold, relativeTo: .caption2)
                             }
-                            .yoyuFont(size: 12.5, weight: .medium, relativeTo: .footnote)
-                            .foregroundStyle(showCustomTagInput ? YoyuColor.lavenderText : YoyuColor.ink2)
+                            .yoyuFont(size: 12, weight: .medium, relativeTo: .caption)
+                            .foregroundStyle(YoyuColor.ink3)
                             .lineLimit(1)
-                            .fixedSize()
-                            .padding(.horizontal, 11)
-                            .frame(height: 32)
-                            .background(
-                                Capsule().fill(showCustomTagInput ? YoyuColor.lavenderSurface : YoyuColor.surface)
-                            )
-                            .overlay(
-                                Capsule().strokeBorder(showCustomTagInput ? YoyuColor.lavenderBorder : YoyuColor.cardBorder, lineWidth: 0.75)
-                            )
-                            .yoyuHitTarget(minWidth: 44, minHeight: 44)
+                            .padding(.horizontal, 10)
+                            .frame(height: 30)
+                            .background(Capsule().fill(YoyuColor.surface.opacity(0.7)))
                         }
                         .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.95))
-                        .accessibilityIdentifier("quick-add-custom-tag-button")
                     }
-                    .padding(.leading, 22)
-                    .padding(.trailing, 22)
+
+                    Button {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.88)) {
+                            showCustomTagInput.toggle()
+                        }
+                        if showCustomTagInput {
+                            focusedField = .customTag
+                        } else {
+                            customTagDraft = ""
+                            focusedField = nil
+                        }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Image(systemName: showCustomTagInput ? "xmark" : "plus")
+                                .yoyuFont(size: 10.5, weight: .semibold, relativeTo: .caption2)
+                            Text("标签")
+                        }
+                        .yoyuFont(size: 12.5, weight: .medium, relativeTo: .footnote)
+                        .foregroundStyle(showCustomTagInput ? YoyuColor.lavenderText : YoyuColor.ink2)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
+                        .background(
+                            Capsule().fill(showCustomTagInput ? YoyuColor.lavenderSurface : YoyuColor.surface)
+                        )
+                        .overlay(
+                            Capsule().strokeBorder(showCustomTagInput ? YoyuColor.lavenderBorder : YoyuColor.cardBorder, lineWidth: 0.75)
+                        )
+                    }
+                    .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.95))
+                    .accessibilityIdentifier("quick-add-custom-tag-button")
                 }
-                .frame(height: 44)
-                .overlay(alignment: .trailing) {
-                    LinearGradient(
-                        colors: [YoyuColor.sheet.opacity(0), YoyuColor.sheet],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .frame(width: 14)
-                    .allowsHitTesting(false)
-                }
+                .padding(.horizontal, 22)
             }
-            .padding(.bottom, 6)
+            .padding(.bottom, 10)
             .overlay(alignment: .bottom) {
                 YoyuDivider()
                     .padding(.horizontal, 22)
@@ -238,18 +240,37 @@ struct QuickEntrySheetView: View {
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
 
-            // Centered amount + dismissible hairline note field
+            // Centered amount + expression preview + dismissible hairline note field
             VStack(spacing: 8) {
                 HStack(spacing: 4) {
                     Color.clear.frame(width: 44, height: 44)
 
-                    Text("¥\(amountText.isEmpty ? "0" : amountText)")
-                        .yoyuFont(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle)
-                        .monospacedDigit()
-                        .foregroundStyle(YoyuColor.ink1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                    Group {
+                        if amountText.isEmpty {
+                            Text("¥0")
+                                .yoyuFont(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle)
+                                .foregroundStyle(YoyuColor.ink3)
+                        } else if hasExpressionOperator {
+                            Text("¥\(amountText)")
+                                .yoyuFont(size: 34, weight: .heavy, design: .rounded, relativeTo: .largeTitle)
+                                .foregroundStyle(YoyuColor.ink1)
+                        } else {
+                            SplitAmountText(
+                                cents: amountCents,
+                                prefix: "¥",
+                                integerFont: .system(size: 40, weight: .heavy, design: .rounded),
+                                fractionFont: .system(size: 26, weight: .bold, design: .rounded),
+                                integerColor: YoyuColor.ink1,
+                                fractionColor: amountText.contains(".") ? YoyuColor.ink2 : YoyuColor.ink3,
+                                prefixFont: .system(size: 26, weight: .bold, design: .rounded),
+                                prefixColor: YoyuColor.ink2
+                            )
+                        }
+                    }
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, alignment: .center)
 
                     if !amountText.isEmpty {
                         Button {
@@ -265,6 +286,21 @@ struct QuickEntrySheetView: View {
                     } else {
                         Color.clear.frame(width: 44, height: 44)
                     }
+                }
+
+                if hasExpressionOperator && amountCents > 0 {
+                    Button {
+                        amountText = NumericExpressionInput.apply(key: "=", to: amountText)
+                    } label: {
+                        Text("= \(MoneyFormatter.currency(cents: amountCents))")
+                            .yoyuFont(size: 13, weight: .bold, design: .rounded, relativeTo: .footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(YoyuColor.lavenderText)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(YoyuColor.lavenderSurface))
+                    }
+                    .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.96))
                 }
 
                 if amountCents > 0, entryType == .expense, model.snapshot.displayState != .pending {
@@ -301,106 +337,36 @@ struct QuickEntrySheetView: View {
                     .overlay(alignment: .bottom) { YoyuDivider() }
             }
             .padding(.horizontal, 22)
-            .padding(.top, 14)
+            .padding(.top, 10)
             .padding(.bottom, 10)
 
-            // Tactile 3x4 numeric keypad with centered decimal circle & SF delete symbol
-            let keys = [
-                ["1", "2", "3"],
-                ["4", "5", "6"],
-                ["7", "8", "9"],
-                [".", "0", "⌫"],
+            Spacer(minLength: 4)
+
+            // Integrated 4x4 numeric + arithmetic + save keypad
+            let rows = [
+                ["1", "2", "3", "⌫"],
+                ["4", "5", "6", "-"],
+                ["7", "8", "9", "+"],
+                ["00", "0", ".", "SAVE"],
             ]
             VStack(spacing: 6) {
-                ForEach(keys, id: \.self) { row in
+                ForEach(rows, id: \.self) { row in
                     HStack(spacing: 6) {
                         ForEach(row, id: \.self) { key in
-                            Button {
-                                focusedField = nil
-                                pressKey(key)
-                            } label: {
-                                Group {
-                                    if key == "⌫" {
-                                        Image(systemName: "delete.left")
-                                            .yoyuFont(size: 18, weight: .medium, relativeTo: .title3)
-                                            .foregroundStyle(YoyuColor.ink2)
-                                    } else if key == "." {
-                                        Circle()
-                                            .fill(YoyuColor.ink1)
-                                            .frame(width: 4.5, height: 4.5)
-                                    } else {
-                                        Text(key)
-                                            .yoyuFont(size: 23, weight: .semibold, design: .rounded, relativeTo: .title2)
-                                            .foregroundStyle(YoyuColor.ink1)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 46)
-                                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            if key == "SAVE" {
+                                saveKeyButton
+                            } else {
+                                keypadButton(key)
                             }
-                            .buttonStyle(QuickKeypadButtonStyle())
-                            .simultaneousGesture(
-                                LongPressGesture(minimumDuration: 0.45).onEnded { _ in
-                                    guard key == "⌫", !amountText.isEmpty else { return }
-                                    focusedField = nil
-                                    amountText = ""
-                                }
-                            )
-                            .accessibilityLabel(key == "." ? "小数点" : (key == "⌫" ? "删除" : key))
-                            .accessibilityHint(key == "⌫" ? "长按清空金额" : "")
-                            .accessibilityAction(named: "清空金额") {
-                                if key == "⌫" {
-                                    amountText = ""
-                                }
-                            }
-                            .accessibilityIdentifier("quick-add-key-\(key)")
                         }
                     }
                 }
             }
             .padding(.horizontal, 22)
-            .padding(.top, 4)
-            .sensoryFeedback(.impact(flexibility: .soft), trigger: amountText)
-
-            Button {
-                focusedField = nil
-                guard amountCents > 0, !isSubmitting else { return }
-                isSubmitting = true
-                let pendingCustom = showCustomTagInput ? customTagDraft.trimmingCharacters(in: .whitespacesAndNewlines) : ""
-                let finalCategory = selectedCategory.isEmpty ? pendingCustom : selectedCategory
-                let cleanNote = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
-                Task {
-                    await model.addRecord(
-                        type: entryType,
-                        category: finalCategory,
-                        note: cleanNote,
-                        amountCents: amountCents,
-                        affectsToday: true
-                    )
-                    isSubmitting = false
-                    dismiss()
-                }
-            } label: {
-                YoyuCTALabel(
-                    title: amountCents > 0 ? "记一笔 \(MoneyFormatter.currency(cents: amountCents))" : "输入金额",
-                    loadingTitle: "保存中…",
-                    isEnabled: amountCents > 0 && !isSubmitting,
-                    isSubmitting: isSubmitting,
-                    height: 48
-                )
-            }
-            .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.98))
-            .disabled(amountCents <= 0 || isSubmitting)
-            .accessibilityIdentifier("quick-add-submit")
-            .padding(.horizontal, 22)
-            .padding(.top, 14)
         }
         .padding(.top, 14)
         .padding(.bottom, 14)
         .scrollDismissesKeyboard(.interactively)
-        .yoyuKeyboardDoneToolbar {
-            focusedField = nil
-        }
         .interactiveDismissDisabled(isSubmitting)
         .sheet(item: $pendingDeleteTag) { target in
             YoyuDeleteTagConfirmationSheet(
@@ -415,7 +381,126 @@ struct QuickEntrySheetView: View {
                 }
             )
         }
-        .yoyuAutoSheet(initialHeight: 520)
+        .yoyuAutoSheet(initialHeight: 540)
+    }
+
+    private func tagPill(_ cat: String) -> some View {
+        let isSelected = selectedCategory == cat
+        return Button {
+            focusedField = nil
+            selectedCategory = isSelected ? "" : cat
+        } label: {
+            Text(cat)
+                .yoyuFont(size: 13, weight: isSelected ? .semibold : .medium, relativeTo: .footnote)
+                .foregroundStyle(isSelected ? YoyuColor.ink1 : YoyuColor.ink2)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity)
+                .frame(height: 30)
+                .background(
+                    Capsule().fill(isSelected ? YoyuColor.lavenderSurface : YoyuColor.surface)
+                )
+                .overlay(
+                    Capsule().strokeBorder(isSelected ? YoyuColor.ink1 : Color.clear, lineWidth: 1)
+                )
+        }
+        .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.95))
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+                focusedField = nil
+                pendingDeleteTag = TagToDelete(name: cat)
+            }
+        )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityLabel(cat)
+        .accessibilityHint("轻点选中，长按删除标签")
+        .accessibilityAction(named: "删除标签") {
+            removeTag(cat)
+        }
+        .accessibilityIdentifier("quick-add-tag-\(cat)")
+    }
+
+    private func keypadButton(_ key: String) -> some View {
+        let isOperator = key == "+" || key == "-"
+        let isDelete = key == "⌫"
+        return Button {
+            focusedField = nil
+            pressKey(key)
+        } label: {
+            Group {
+                if isDelete {
+                    Image(systemName: "delete.left")
+                        .yoyuFont(size: 17, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(YoyuColor.ink2)
+                } else if isOperator {
+                    Text(key)
+                        .yoyuFont(size: 21, weight: .semibold, design: .rounded, relativeTo: .title3)
+                        .foregroundStyle(YoyuColor.lavenderText)
+                } else if key == "." {
+                    Circle()
+                        .fill(YoyuColor.ink1)
+                        .frame(width: 4.5, height: 4.5)
+                } else {
+                    Text(key)
+                        .yoyuFont(size: key == "00" ? 17 : 20, weight: .semibold, design: .rounded, relativeTo: .title3)
+                        .foregroundStyle(YoyuColor.ink1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(
+            QuickKeypadButtonStyle(
+                fill: isOperator ? YoyuColor.lavenderSurface : YoyuColor.keypadKey,
+                pressedFill: isOperator ? YoyuColor.lavenderBorder : YoyuColor.keypadKeyPressed
+            )
+        )
+        .accessibilityIdentifier("quick-add-key-\(key)")
+        .accessibilityLabel(key == "⌫" ? "退格" : (key == "." ? "小数点" : key))
+    }
+
+    private var saveKeyButton: some View {
+        let enabled = amountCents > 0 && !isSubmitting
+        return Button {
+            focusedField = nil
+            guard enabled else { return }
+            isSubmitting = true
+            Task {
+                await model.addRecord(
+                    type: entryType,
+                    category: selectedCategory,
+                    note: noteText,
+                    amountCents: amountCents,
+                    affectsToday: true
+                )
+                isSubmitting = false
+                dismiss()
+            }
+        } label: {
+            Group {
+                if isSubmitting {
+                    ProgressView()
+                        .tint(YoyuColor.primaryCTAFg)
+                } else {
+                    Text("保存")
+                        .yoyuFont(size: 15, weight: .bold, relativeTo: .subheadline)
+                        .foregroundStyle(enabled ? YoyuColor.primaryCTAFg : YoyuColor.ink3)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(
+            QuickKeypadButtonStyle(
+                fill: enabled ? YoyuColor.primaryCTABg : YoyuColor.surface,
+                pressedFill: enabled ? YoyuColor.primaryCTABg.opacity(0.85) : YoyuColor.surface
+            )
+        )
+        .disabled(!enabled)
+        .accessibilityIdentifier("quick-add-submit")
+        .accessibilityLabel(amountCents > 0 ? "保存 \(MoneyFormatter.currency(cents: amountCents))" : "输入金额后保存")
     }
 
     private func applyCustomTag() {
@@ -464,6 +549,6 @@ struct QuickEntrySheetView: View {
     }
 
     private func pressKey(_ key: String) {
-        amountText = NumericAmountInput.apply(key: key, to: amountText)
+        amountText = NumericExpressionInput.apply(key: key, to: amountText)
     }
 }

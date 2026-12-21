@@ -411,4 +411,36 @@ struct LedgerAndWishFlowTests {
         #expect(shrunk2.snapshot.currentBalanceCents == beforeShrink2 + 50_000)
         #expect(shrunk2.state.plans.first { $0.id == plan2.id }?.status == .ready)
     }
+
+    @Test("快速记账键盘加减表达式输入、00快捷键与等号求值")
+    func numericExpressionInputEvaluation() {
+        var text = ""
+        for key in ["1", "8", "+", "1", "2", ".", "5"] {
+            text = NumericExpressionInput.apply(key: key, to: text)
+        }
+        #expect(text == "18+12.5")
+        #expect(NumericExpressionInput.hasOperator(text))
+        #expect(NumericExpressionInput.evaluateCents(from: text) == 3_050)
+
+        // Switching trailing operator & subtracting
+        text = NumericExpressionInput.apply(key: "-", to: "100+")
+        #expect(text == "100-")
+        text = NumericExpressionInput.apply(key: "2", to: text)
+        text = NumericExpressionInput.apply(key: "0", to: text)
+        #expect(NumericExpressionInput.evaluateCents(from: text) == 8_000)
+
+        // '=' collapses expression cleanly
+        let collapsed = NumericExpressionInput.apply(key: "=", to: "18+12.5")
+        #expect(collapsed == "30.5")
+        #expect(!NumericExpressionInput.hasOperator(collapsed))
+
+        // '00' shortcut
+        var doubleZero = NumericExpressionInput.apply(key: "5", to: "")
+        doubleZero = NumericExpressionInput.apply(key: "00", to: doubleZero)
+        #expect(doubleZero == "500")
+        #expect(NumericExpressionInput.evaluateCents(from: doubleZero) == 50_000)
+
+        // Clamps negative result to 0
+        #expect(NumericExpressionInput.evaluateCents(from: "10-50") == 0)
+    }
 }

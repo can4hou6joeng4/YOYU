@@ -96,3 +96,92 @@ public enum NumericAmountInput {
         return MoneyParser.cents(from: normalized) ?? 0
     }
 }
+
+/// Expression-capable keypad reducer (`+` / `-`, `00`, `=`) used by QuickEntrySheetView.
+public enum NumericExpressionInput {
+    public static func hasOperator(_ text: String) -> Bool {
+        text.contains("+") || text.contains("-")
+    }
+
+    public static func apply(key: String, to current: String) -> String {
+        if key == "⌫" || key == "backspace" {
+            return current.isEmpty ? "" : String(current.dropLast())
+        }
+
+        if key == "=" {
+            guard hasOperator(current) else { return current }
+            let total = evaluateCents(from: current)
+            guard total > 0 else { return "" }
+            return formattedInput(fromCents: total)
+        }
+
+        if key == "+" || key == "-" {
+            guard !current.isEmpty else { return "" }
+            var trimmed = current
+            if let last = trimmed.last, last == "+" || last == "-" || last == "." {
+                trimmed.removeLast()
+            }
+            guard !trimmed.isEmpty, trimmed.count < 23 else { return trimmed }
+            return trimmed + key
+        }
+
+        if key == "00" {
+            var next = apply(key: "0", to: current)
+            next = apply(key: "0", to: next)
+            return next
+        }
+
+        guard current.count < 24 else { return current }
+        let (prefix, operand) = splitLastOperand(current)
+        let updatedOperand = NumericAmountInput.apply(key: key, to: operand)
+        return prefix + updatedOperand
+    }
+
+    public static func evaluateCents(from text: String) -> Int {
+        guard !text.isEmpty else { return 0 }
+        var total = 0
+        var sign = 1
+        var buffer = ""
+
+        func flush() {
+            guard !buffer.isEmpty else { return }
+            total += sign * NumericAmountInput.cents(from: buffer)
+            buffer.removeAll(keepingCapacity: true)
+        }
+
+        for ch in text {
+            if ch == "+" {
+                flush()
+                sign = 1
+            } else if ch == "-" {
+                flush()
+                sign = -1
+            } else {
+                buffer.append(ch)
+            }
+        }
+        flush()
+        return max(0, total)
+    }
+
+    private static func splitLastOperand(_ text: String) -> (prefix: String, operand: String) {
+        if let idx = text.lastIndex(where: { $0 == "+" || $0 == "-" }) {
+            let nextIdx = text.index(after: idx)
+            return (String(text[..<nextIdx]), String(text[nextIdx...]))
+        }
+        return ("", text)
+    }
+
+    private static func formattedInput(fromCents cents: Int) -> String {
+        if cents % 100 == 0 {
+            return String(cents / 100)
+        }
+        let whole = cents / 100
+        let frac = cents % 100
+        let fracString = String(format: "%02d", frac)
+        if fracString.hasSuffix("0") {
+            return "\(whole).\(fracString.dropLast())"
+        }
+        return "\(whole).\(fracString)"
+    }
+}

@@ -83,12 +83,17 @@ struct SwiftDataRepositoryTests {
         _ = WidgetQuickEntryStore.applyKey(".", now: today)
         _ = WidgetQuickEntryStore.applyKey("5", now: today)
         _ = WidgetQuickEntryStore.applyKey(".", now: today) // ignored second dot
-        let pending = WidgetQuickEntryStore.commitDraft(now: today)
+        let pending = WidgetQuickEntryStore.commitDraft(category: "餐饮", now: today)
         #expect(pending?.amountCents == 2_850)
+        #expect(pending?.category == "餐饮")
 
         let effective = WidgetQuickEntryStore.effectiveSnapshot(calendar: cal, now: today)
         #expect(effective.quickState.draftText.isEmpty)
         #expect(effective.payload.todayAvailableCents == setup.snapshot.todayAvailableCents - 2_850)
+        #expect(effective.payload.todaySpentCents == 2_850)
+        #expect(effective.payload.cycleRemainingCents == setup.snapshot.currentBalanceCents - 2_850)
+        #expect(effective.payload.recentRecords.first?.title == "餐饮")
+        #expect(effective.payload.recentRecords.first?.amountCents == 2_850)
 
         // App reconciles pending entries once, ignoring duplicate replay
         let firstSync = resolver.reconcileWidgetEntries(
@@ -99,6 +104,8 @@ struct SwiftDataRepositoryTests {
         #expect(firstSync.importedIDs == [pending!.id])
         #expect(firstSync.resolution.snapshot.currentBalanceCents == 300_000 - 2_850)
         #expect(firstSync.resolution.snapshot.todayAvailableCents == setup.snapshot.todayAvailableCents - 2_850)
+        #expect(firstSync.resolution.state.records.first?.category == "餐饮")
+        #expect(firstSync.resolution.snapshot.recentRecords.first?.title == "餐饮")
 
         let replay = resolver.reconcileWidgetEntries(
             firstSync.resolution.state,
@@ -138,4 +145,50 @@ struct SwiftDataRepositoryTests {
 
         WidgetQuickEntryStore.clearAll()
     }
+
+    #if canImport(ActivityKit)
+    @Test("灵动岛实时活动 ContentState 正确映射快照与桌面直录载荷")
+    func liveActivityContentStateMapping() {
+        let cal = BudgetCalendar()
+        let today = Date()
+        let resolver = BudgetResolver(calendar: cal)
+        let setup = resolver.completeSetup(
+            YoyuSeedData.makeEmpty(now: today, calendar: cal),
+            initialBalanceCents: 100_000,
+            startDate: today,
+            payday: cal.date(byAddingDays: 10, to: today),
+            now: today
+        )
+        let spent = resolver.addRecord(
+            setup.state,
+            type: .expense,
+            category: "饮品",
+            note: "美式",
+            amountCents: 1_800,
+            now: today
+        )
+        let fromSnap = YoyuBudgetActivityAttributes.ContentState.from(snapshot: spent.snapshot)
+        #expect(fromSnap.todayAvailableCents == spent.snapshot.todayAvailableCents)
+        #expect(fromSnap.todaySpentCents == 1_800)
+        #expect(fromSnap.latestRecordTitle == "美式")
+        #expect(fromSnap.latestRecordAmountCents == 1_800)
+        #expect(!fromSnap.latestRecordIsIncome)
+        #expect(!fromSnap.isOverspent)
+
+        let fromPayload = YoyuBudgetActivityAttributes.ContentState.from(payload: spent.snapshot.widgetPayload)
+        #expect(fromPayload == fromSnap)
+
+        let categoryOnly = resolver.addRecord(
+            spent.state,
+            type: .expense,
+            category: "饮品",
+            note: "",
+            amountCents: 1_200,
+            now: today.addingTimeInterval(30)
+        )
+        let catState = YoyuBudgetActivityAttributes.ContentState.from(snapshot: categoryOnly.snapshot)
+        #expect(catState.latestRecordTitle == "饮品")
+        #expect(catState.latestRecordAmountCents == 1_200)
+    }
+    #endif
 }

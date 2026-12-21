@@ -453,35 +453,66 @@ public struct YoyuState: Codable, Sendable, Equatable {
     }
 }
 
+public struct WidgetRecordSummary: Identifiable, Codable, Sendable, Equatable {
+    public var id: UUID
+    public var title: String
+    public var amountCents: Int
+    public var isIncome: Bool
+    public var createdAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        title: String,
+        amountCents: Int,
+        isIncome: Bool = false,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.title = title
+        self.amountCents = max(0, amountCents)
+        self.isIncome = isIncome
+        self.createdAt = createdAt
+    }
+}
+
 public struct YoyuWidgetPayload: Codable, Sendable, Equatable {
     public var isConfigured: Bool
     public var todayAvailableCents: Int
     public var freeBaselineCents: Int
+    public var todaySpentCents: Int
+    public var cycleRemainingCents: Int
     public var daysUntilPayday: Int
     public var remainingRatio: Double
     public var displayState: BudgetDisplayState
+    public var recentRecords: [WidgetRecordSummary]
     public var updatedAt: Date
 
     public init(
         isConfigured: Bool = true,
         todayAvailableCents: Int,
         freeBaselineCents: Int = 0,
+        todaySpentCents: Int = 0,
+        cycleRemainingCents: Int = 0,
         daysUntilPayday: Int,
         remainingRatio: Double,
         displayState: BudgetDisplayState,
+        recentRecords: [WidgetRecordSummary] = [],
         updatedAt: Date = Date()
     ) {
         self.isConfigured = isConfigured
         self.todayAvailableCents = todayAvailableCents
         self.freeBaselineCents = max(0, freeBaselineCents)
+        self.todaySpentCents = max(0, todaySpentCents)
+        self.cycleRemainingCents = cycleRemainingCents
         self.daysUntilPayday = max(1, daysUntilPayday)
         self.remainingRatio = min(1.0, max(0.0, remainingRatio))
         self.displayState = displayState
+        self.recentRecords = recentRecords
         self.updatedAt = updatedAt
     }
 
     private enum CodingKeys: String, CodingKey {
-        case isConfigured, todayAvailableCents, freeBaselineCents, daysUntilPayday, remainingRatio, displayState, updatedAt
+        case isConfigured, todayAvailableCents, freeBaselineCents, todaySpentCents, cycleRemainingCents, daysUntilPayday, remainingRatio, displayState, recentRecords, updatedAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -489,10 +520,13 @@ public struct YoyuWidgetPayload: Codable, Sendable, Equatable {
         self.isConfigured = try container.decodeIfPresent(Bool.self, forKey: .isConfigured) ?? true
         self.todayAvailableCents = try container.decode(Int.self, forKey: .todayAvailableCents)
         self.freeBaselineCents = try container.decodeIfPresent(Int.self, forKey: .freeBaselineCents) ?? 0
+        self.todaySpentCents = try container.decodeIfPresent(Int.self, forKey: .todaySpentCents) ?? 0
+        self.cycleRemainingCents = try container.decodeIfPresent(Int.self, forKey: .cycleRemainingCents) ?? 0
         self.daysUntilPayday = max(1, try container.decode(Int.self, forKey: .daysUntilPayday))
         let ratio = try container.decode(Double.self, forKey: .remainingRatio)
         self.remainingRatio = min(1.0, max(0.0, ratio))
         self.displayState = try container.decode(BudgetDisplayState.self, forKey: .displayState)
+        self.recentRecords = try container.decodeIfPresent([WidgetRecordSummary].self, forKey: .recentRecords) ?? []
         self.updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 
@@ -500,9 +534,16 @@ public struct YoyuWidgetPayload: Codable, Sendable, Equatable {
         isConfigured: true,
         todayAvailableCents: 11_750,
         freeBaselineCents: 19_900,
+        todaySpentCents: 8_150,
+        cycleRemainingCents: 185_000,
         daysUntilPayday: 14,
         remainingRatio: 0.59,
-        displayState: .available
+        displayState: .available,
+        recentRecords: [
+            WidgetRecordSummary(title: "咖啡", amountCents: 2_800),
+            WidgetRecordSummary(title: "午餐", amountCents: 3_600),
+            WidgetRecordSummary(title: "地铁", amountCents: 600),
+        ]
     )
 }
 

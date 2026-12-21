@@ -63,6 +63,7 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
         CFBundleURLTypes:
           - CFBundleURLName: cn.bobochang.yoyu
             CFBundleURLSchemes:
@@ -71,6 +72,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu
         PRODUCT_NAME: Yoyu
+        CODE_SIGN_ENTITLEMENTS: Yoyu/Yoyu.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_CFBundleDisplayName: YOYU
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -97,6 +99,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cn.bobochang.yoyu.widgets
         PRODUCT_NAME: YoyuWidgets
+        CODE_SIGN_ENTITLEMENTS: YoyuWidgets/YoyuWidgets.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES

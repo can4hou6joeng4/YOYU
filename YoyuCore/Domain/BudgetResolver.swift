@@ -151,6 +151,18 @@ public struct BudgetResolver: Sendable {
         }
 
         let overdueCount = next.plans.filter { $0.status == .overdue }.count
+        let recentSummaries = next.records
+            .sorted { $0.createdAt > $1.createdAt }
+            .prefix(4)
+            .map { rec in
+                WidgetRecordSummary(
+                    id: rec.id,
+                    title: rec.displayPrimaryText,
+                    amountCents: rec.netCents,
+                    isIncome: rec.type == .income,
+                    createdAt: rec.createdAt
+                )
+            }
 
         let snapshot = YoyuSnapshot(
             isConfigured: true,
@@ -169,6 +181,7 @@ public struct BudgetResolver: Sendable {
             paydayDate: next.cycle.paydayDate,
             cycleStartDate: next.cycle.cycleStartDate,
             overduePlanCount: overdueCount,
+            recentRecords: recentSummaries,
             updatedAt: next.cycle.updatedAt
         )
 
