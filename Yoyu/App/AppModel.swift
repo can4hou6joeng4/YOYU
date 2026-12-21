@@ -3,6 +3,25 @@ import Observation
 import WidgetKit
 import YoyuCore
 
+public struct ToastBanner: Equatable, Sendable {
+    public let id: UUID
+    public let message: String
+    public let systemImage: String?
+    public let undoRecordID: UUID?
+
+    public init(
+        id: UUID = UUID(),
+        message: String,
+        systemImage: String? = nil,
+        undoRecordID: UUID? = nil
+    ) {
+        self.id = id
+        self.message = message
+        self.systemImage = systemImage
+        self.undoRecordID = undoRecordID
+    }
+}
+
 @MainActor
 @Observable
 public final class AppModel {
@@ -11,6 +30,7 @@ public final class AppModel {
     public private(set) var isLoaded = false
 
     public var privacyBlur = false
+    public private(set) var isLiveActivityActive = false
     public var isAICoverEnabled: Bool {
         didSet {
             AICoverSettingsStore.setEnabled(isAICoverEnabled)
@@ -19,7 +39,8 @@ public final class AppModel {
     public private(set) var generatingPlanIDs: Set<UUID> = []
     public private(set) var generatingItemIDs: Set<UUID> = []
     private var attemptedAICoverIDs: Set<UUID> = []
-    public var toastMessage: String?
+    public private(set) var toastBanner: ToastBanner?
+    public var toastMessage: String? { toastBanner?.message }
 
     public var isQuickEntryPresented = false
     public var isChecklistPresented = false
@@ -42,6 +63,7 @@ public final class AppModel {
     private let repository: any YoyuRepository
     private let resolver: BudgetResolver
     private var toastDismissTask: Task<Void, Never>?
+    private var pendingDeepLink: URL?
 
     public init(repository: any YoyuRepository, resolver: BudgetResolver = BudgetResolver()) {
         self.repository = repository
@@ -68,6 +90,8 @@ public final class AppModel {
                 let reset = try await repository.resetToEmpty(now: Date())
                 state = reset.state
                 snapshot = reset.snapshot
+                await BudgetLiveActivityManager.stopAll()
+                isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
                 isLoaded = true
                 return
             }
@@ -80,9 +104,16 @@ public final class AppModel {
                 showToast("已同步桌面记账 \(loaded.importedIDs.count) 笔")
             }
             WidgetCenter.shared.reloadAllTimelines()
+            await syncLiveActivity()
             isLoaded = true
+            if !state.isConfigured {
+                pendingDeepLink = nil
+            }
         } catch {
             isLoaded = true
+            if !state.isConfigured {
+                pendingDeepLink = nil
+            }
         }
     }
 
@@ -103,6 +134,7 @@ public final class AppModel {
             WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
             await reconcileWidgetQueueIfNeeded()
         }
+        await syncLiveActivity()
     }
 
     public func completeSetup(initialBalanceCents: Int, startDate: Date, payday: Date) async {
@@ -127,12 +159,16 @@ public final class AppModel {
             state = reset.state
             snapshot = reset.snapshot
             WidgetCenter.shared.reloadAllTimelines()
+            await BudgetLiveActivityManager.stopAll()
+            isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
         } catch {
             let empty = resolver.resolve(YoyuSeedData.makeEmpty(), now: Date())
             state = empty.state
             snapshot = empty.snapshot
             WidgetSnapshotStore.write(empty.snapshot.widgetPayload)
             WidgetCenter.shared.reloadAllTimelines()
+            await BudgetLiveActivityManager.stopAll()
+            isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
         }
     }
 
@@ -154,6 +190,10 @@ public final class AppModel {
 
     public func handleDeepLink(_ url: URL) {
         guard url.scheme?.lowercased() == "yoyu" else { return }
+        guard isLoaded else {
+            pendingDeepLink = url
+            return
+        }
         switch url.host?.lowercased() {
         case "quick-entry":
             guard state.isConfigured, snapshot.displayState != .pending else { return }
@@ -177,6 +217,12 @@ public final class AppModel {
         }
     }
 
+    public func consumePendingDeepLinkIfNeeded() {
+        guard isLoaded, let url = pendingDeepLink else { return }
+        pendingDeepLink = nil
+        handleDeepLink(url)
+    }
+
     // MARK: - Transactions
 
     public func addRecord(
@@ -186,6 +232,7 @@ public final class AppModel {
         amountCents: Int,
         affectsToday: Bool
     ) async {
+        let existingIDs = Set(state.records.map(\.id))
         let resolved = resolver.addRecord(
             state,
             type: type,
@@ -195,7 +242,24 @@ public final class AppModel {
             affectsToday: affectsToday,
             now: Date()
         )
+        let newRecordID = resolved.state.records.first(where: { !existingIDs.contains($0.id) })?.id
+        let summary: String
+        if resolved.snapshot.displayState == .pending {
+            summary = "已记一笔"
+        } else if resolved.snapshot.todayAvailableCents < 0 {
+            summary = "已记一笔 · 今日超支 \(MoneyFormatter.currency(cents: abs(resolved.snapshot.todayAvailableCents)))"
+        } else {
+            summary = "已记一笔 · 今日还可花 \(MoneyFormatter.currency(cents: resolved.snapshot.todayAvailableCents))"
+        }
         await persist(resolved, toast: nil)
+        showToast(
+            ToastBanner(
+                message: summary,
+                systemImage: "checkmark.circle.fill",
+                undoRecordID: newRecordID
+            ),
+            durationSeconds: 3.4
+        )
     }
 
     public func refundRecord(_ recordId: UUID, refundCents: Int) async {
@@ -481,18 +545,64 @@ public final class AppModel {
             WidgetSnapshotStore.write(resolved.snapshot.widgetPayload)
         }
         WidgetCenter.shared.reloadAllTimelines()
+        await syncLiveActivity()
         if let toast {
             showToast(toast)
         }
     }
 
-    private func showToast(_ message: String) {
+    public func toggleLiveActivity() async {
+        if BudgetLiveActivityManager.hasActiveActivity {
+            await BudgetLiveActivityManager.stopAll()
+            isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
+            showToast("已关闭灵动岛实时余额")
+            return
+        }
+
+        let result = await BudgetLiveActivityManager.start(snapshot: snapshot)
+        isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
+        switch result {
+        case .started:
+            showToast(ToastBanner(message: "已开启灵动岛 · 今日可花实时同步", systemImage: "checkmark.circle.fill"))
+        case .stopped:
+            showToast("已关闭灵动岛实时余额")
+        case .unavailable:
+            showToast("请在系统设置中开启实时活动权限")
+        case .notReady:
+            showToast("周期开始后可开启灵动岛")
+        case .failed:
+            showToast("未能开启灵动岛，请稍后重试")
+        }
+    }
+
+    private func syncLiveActivity() async {
+        await BudgetLiveActivityManager.sync(snapshot: snapshot)
+        isLiveActivityActive = BudgetLiveActivityManager.hasActiveActivity
+    }
+
+    public func undoToastRecord() async {
+        guard let recordID = toastBanner?.undoRecordID else { return }
+        dismissToast()
+        let resolved = resolver.deleteRecord(state, recordId: recordID, now: Date())
+        await persist(resolved, toast: "已撤销刚才的记账")
+    }
+
+    public func dismissToast() {
         toastDismissTask?.cancel()
-        toastMessage = message
+        toastBanner = nil
+    }
+
+    private func showToast(_ message: String, durationSeconds: Double = 2.4) {
+        showToast(ToastBanner(message: message, systemImage: nil, undoRecordID: nil), durationSeconds: durationSeconds)
+    }
+
+    private func showToast(_ banner: ToastBanner, durationSeconds: Double = 2.4) {
+        toastDismissTask?.cancel()
+        toastBanner = banner
         toastDismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await Task.sleep(for: .seconds(durationSeconds))
             guard !Task.isCancelled else { return }
-            self?.toastMessage = nil
+            self?.toastBanner = nil
         }
     }
 }

@@ -1,6 +1,9 @@
 import AppIntents
 import WidgetKit
 import YoyuCore
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 
 struct YoyuWidgetKeypadIntent: AppIntent {
     static let title: LocalizedStringResource = "小组件数字键"
@@ -28,12 +31,37 @@ struct YoyuSubmitWidgetEntryIntent: AppIntent {
     static let title: LocalizedStringResource = "小组件确认记一笔"
     static let isDiscoverable: Bool = false
 
-    init() {}
+    @Parameter(title: "分类", default: "")
+    var category: String
+
+    init() {
+        self.category = ""
+    }
+
+    init(category: String) {
+        self.category = category
+    }
 
     func perform() async throws -> some IntentResult {
-        _ = WidgetQuickEntryStore.commitDraft()
+        _ = WidgetQuickEntryStore.commitDraft(category: category)
         WidgetCenter.shared.reloadTimelines(ofKind: "YoyuTodayWidget")
+        await syncLiveActivitiesFromWidget()
         return .result()
+    }
+
+    private func syncLiveActivitiesFromWidget() async {
+        #if canImport(ActivityKit)
+        let activities = Activity<YoyuBudgetActivityAttributes>.activities
+        guard !activities.isEmpty else { return }
+        let effective = WidgetQuickEntryStore.effectiveSnapshot()
+        guard effective.payload.isConfigured else { return }
+        let state = YoyuBudgetActivityAttributes.ContentState.from(payload: effective.payload)
+        let staleDate = Calendar.current.date(byAdding: .hour, value: 8, to: Date()) ?? Date().addingTimeInterval(28_800)
+        let content = ActivityContent(state: state, staleDate: staleDate)
+        for activity in activities {
+            await activity.update(content)
+        }
+        #endif
     }
 }
 

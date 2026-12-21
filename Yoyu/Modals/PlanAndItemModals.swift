@@ -588,7 +588,7 @@ struct CreatePlanSheet: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 18)
-        .padding(.bottom, 14)
+        .padding(.bottom, focusedField != nil ? 62 : 14)
         .scrollDismissesKeyboard(.interactively)
         .yoyuKeyboardDoneToolbar { focusedField = nil }
         .interactiveDismissDisabled(isSubmitting)
@@ -880,7 +880,7 @@ struct DeductPlanSheet: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 16)
-        .padding(.bottom, 14)
+        .padding(.bottom, isAmountFocused ? 62 : 14)
         .scrollDismissesKeyboard(.interactively)
         .yoyuKeyboardDoneToolbar { isAmountFocused = false }
         .interactiveDismissDisabled(isSubmitting)
@@ -1370,7 +1370,7 @@ struct SimpleItemSheet: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 14)
-        .padding(.bottom, 14)
+        .padding(.bottom, focusedField != nil ? 62 : 14)
         .scrollDismissesKeyboard(.interactively)
         .yoyuKeyboardDoneToolbar { focusedField = nil }
         .onChange(of: focusedField) { _, newValue in
@@ -1584,7 +1584,7 @@ struct RecordDetailSheet: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 14)
-        .padding(.bottom, 14)
+        .padding(.bottom, isRefundFocused ? 62 : 14)
         .scrollDismissesKeyboard(.interactively)
         .yoyuKeyboardDoneToolbar { isRefundFocused = false }
         .interactiveDismissDisabled(isSubmitting)
@@ -1738,7 +1738,7 @@ struct EditRecordTagSheet: View {
                     .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.95))
                 }
             }
-            .padding(.vertical, 6)
+            .frame(minHeight: 44)
             .overlay(alignment: .bottom) { YoyuDivider() }
             .padding(.top, 8)
 
@@ -1766,7 +1766,7 @@ struct EditRecordTagSheet: View {
                     .accessibilityLabel("清除备注")
                 }
             }
-            .padding(.vertical, 6)
+            .frame(minHeight: 44)
             .overlay(alignment: .bottom) { YoyuDivider() }
             .padding(.top, 4)
 
@@ -1799,7 +1799,6 @@ struct EditRecordTagSheet: View {
         .padding(.top, 14)
         .padding(.bottom, 14)
         .scrollDismissesKeyboard(.interactively)
-        .yoyuKeyboardDoneToolbar { focusedField = nil }
         .interactiveDismissDisabled(isSubmitting)
         .sheet(item: $pendingDeleteTag) { target in
             YoyuDeleteTagConfirmationSheet(
@@ -1814,7 +1813,7 @@ struct EditRecordTagSheet: View {
                 }
             )
         }
-        .yoyuAutoSheet(initialHeight: 396)
+        .yoyuAutoSheet(initialHeight: 404)
     }
 
     private func applyCustomTag() {
@@ -1998,6 +1997,45 @@ struct BalanceSettingsSheet: View {
             .accessibilityLabel("发薪周期已锁定，\(calendar.chineseDateString(model.state.cycle.paydayDate))，剩 \(model.snapshot.daysUntilPayday) 天")
 
             VStack(spacing: 10) {
+                if model.snapshot.displayState != .pending {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(YoyuColor.waterfallCard)
+                                .shadow(color: YoyuColor.cardShadow.opacity(0.6), radius: 4, y: 1)
+                            YoyuBrandMark(size: 18, color: YoyuColor.lavenderText)
+                        }
+                        .frame(width: 40, height: 40)
+                        .accessibilityHidden(true)
+
+                        Toggle(isOn: Binding(
+                            get: { model.isLiveActivityActive },
+                            set: { _ in
+                                Task {
+                                    await model.toggleLiveActivity()
+                                }
+                            }
+                        )) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("灵动岛实时余额")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(YoyuColor.ink1)
+                                Text("在锁屏与灵动岛常驻今日可花，轻点直达记账")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(YoyuColor.ink3)
+                            }
+                        }
+                        .tint(YoyuColor.violetControl)
+                        .accessibilityIdentifier("balance-live-activity-toggle")
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(YoyuColor.surface)
+                    )
+                }
+
                 HStack(spacing: 12) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -2085,11 +2123,11 @@ struct BalanceSettingsSheet: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 14)
-        .padding(.bottom, 14)
+        .padding(.bottom, isBalanceFocused ? 62 : 14)
         .scrollDismissesKeyboard(.interactively)
         .yoyuKeyboardDoneToolbar { isBalanceFocused = false }
         .interactiveDismissDisabled(isSubmitting)
-        .yoyuAutoSheet(initialHeight: 468)
+        .yoyuAutoSheet(initialHeight: 536)
         .alert("清空全部本地数据？", isPresented: $confirmReset) {
             Button("清空并重新初始化", role: .destructive) {
                 Task {

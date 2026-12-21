@@ -75,7 +75,10 @@ final class YoyuEndToEndUITests: XCTestCase {
         XCTAssertTrue(customField.waitForExistence(timeout: 4))
         customField.tap()
         customField.typeText("咖啡")
-        app.buttons["edit-tag-save-button"].tap()
+        let saveTagButton = app.buttons["edit-tag-save-button"]
+        // Wait for the CJK keyboard candidate bar transition to settle so the tap hits the final button position.
+        waitForStableFrame(saveTagButton, timeout: 6, "保存标签按钮位置应在键盘切换完成后稳定")
+        saveTagButton.tap()
         XCTAssertTrue(app.staticTexts["咖啡"].waitForExistence(timeout: 6))
 
         // Verify long-press delete for both custom and preset tags in QuickEntrySheetView (no extra manage button)
@@ -235,8 +238,21 @@ final class YoyuEndToEndUITests: XCTestCase {
         try saveScreenshot(name: "09-balance-settings")
         app.buttons["取消"].tap()
 
-        // 6. 设置页消失并完成退场后，从实际可见且避开 CTA 的行内触点各拖动一次。
+        // 6. 设置页消失并完成退场后，先补充数笔快记让时间轴超出单屏，再验证行内垂直滚动与左滑删除。
         waitForSheetDismissal(app.staticTexts["周期余额与设置"], in: app)
+        for amountDigit in ["1", "2", "3", "4", "5", "6", "7"] {
+            let quickBtn = app.buttons["home-quick-entry"]
+            waitForHittable(quickBtn, timeout: 6, "补充测试流水前「记一笔」按钮应可点击")
+            quickBtn.tap()
+            let keyBtn = app.buttons["quick-add-key-\(amountDigit)"]
+            waitForHittable(keyBtn, timeout: 6, "快速记账数字键 \(amountDigit) 应可点击")
+            keyBtn.tap()
+            let submitBtn = app.buttons["quick-add-submit"]
+            waitForHittable(submitBtn, timeout: 4, "快速记账提交按钮应可点击")
+            submitBtn.tap()
+            waitForSheetDismissal(app.buttons["quick-add-submit"], in: app)
+        }
+
         let recordToSwipe = app.buttons["timeline-record-0"]
         XCTAssertTrue(recordToSwipe.waitForExistence(timeout: 6))
         XCTAssertTrue(recordToSwipe.isHittable)
@@ -249,6 +265,8 @@ final class YoyuEndToEndUITests: XCTestCase {
         if !recordToSwipe.isHittable {
             app.swipeUp()
         }
+        let lastRowBeforeDelete = app.buttons["timeline-record-7"]
+        XCTAssertTrue(lastRowBeforeDelete.waitForExistence(timeout: 4), "删除前应有 8 笔流水记录")
         let swipeStart = recordToSwipe.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
         let swipeEnd = recordToSwipe.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
         swipeStart.press(forDuration: 0.05, thenDragTo: swipeEnd)
@@ -256,7 +274,7 @@ final class YoyuEndToEndUITests: XCTestCase {
         XCTAssertTrue(swipeDeleteBtn.waitForExistence(timeout: 4))
         try saveScreenshot(name: "02b-timeline-swipe-delete")
         swipeDeleteBtn.tap()
-        let recordDeleted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: recordToSwipe)
+        let recordDeleted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: lastRowBeforeDelete)
         XCTAssertEqual(XCTWaiter.wait(for: [recordDeleted], timeout: 6), .completed)
     }
 
@@ -277,6 +295,10 @@ final class YoyuEndToEndUITests: XCTestCase {
         XCTAssertTrue(trendButton.waitForExistence(timeout: 8))
         trendButton.tap()
         XCTAssertTrue(app.staticTexts["支出趋势"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["trend-cycle-prev"].exists)
+        XCTAssertFalse(app.buttons["trend-cycle-prev"].isEnabled)
+        XCTAssertTrue(app.buttons["trend-cycle-next"].exists)
+        XCTAssertFalse(app.buttons["trend-cycle-next"].isEnabled)
         XCTAssertTrue(app.staticTexts["区间内暂无支出记录"].exists)
         try saveScreenshot(name: "10-trend-empty")
         closeTrend(in: app)
@@ -460,6 +482,34 @@ final class YoyuEndToEndUITests: XCTestCase {
             object: element
         )
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: timeout), .completed, message)
+    }
+
+    @MainActor
+    private func waitForStableFrame(
+        _ element: XCUIElement,
+        timeout: TimeInterval,
+        stableDuration: TimeInterval = 0.8,
+        _ message: String
+    ) {
+        waitForHittable(element, timeout: timeout, message)
+        let deadline = Date().addingTimeInterval(timeout)
+        var lastFrame = element.frame
+        var stableSince = Date()
+        while Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.15)
+            guard element.exists, element.isHittable else {
+                stableSince = Date()
+                continue
+            }
+            let current = element.frame
+            if abs(current.minY - lastFrame.minY) > 1.0 || abs(current.height - lastFrame.height) > 1.0 {
+                lastFrame = current
+                stableSince = Date()
+            } else if Date().timeIntervalSince(stableSince) >= stableDuration {
+                return
+            }
+        }
+        XCTFail(message)
     }
 
     @MainActor

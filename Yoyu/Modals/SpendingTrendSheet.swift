@@ -7,6 +7,7 @@ struct SpendingTrendSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var rangeNamespace
 
+    @State private var selectedCycleOffset = 0
     @State private var selectedRange: SpendingTrendRange = .sevenDays
     @State private var selectedIndex: Int?
     @State private var isShowingDailyDetails = false
@@ -33,14 +34,48 @@ struct SpendingTrendSheet: View {
         return f
     }()
 
+    private var availableCycles: [SpendingTrendCycle] {
+        DailySpendingSeriesBuilder.availableCycles(
+            records: model.state.records,
+            currentCycle: model.state.cycle,
+            calendar: calendar
+        )
+    }
+
+    private var activeCycle: SpendingTrendCycle {
+        let cycles = availableCycles
+        let safeIndex = min(max(0, selectedCycleOffset), max(0, cycles.count - 1))
+        return cycles[safeIndex]
+    }
+
+    private var canGoPreviousCycle: Bool {
+        selectedCycleOffset + 1 < availableCycles.count
+    }
+
+    private var canGoNextCycle: Bool {
+        selectedCycleOffset > 0
+    }
+
     private var series: DailySpendingSeries {
         DailySpendingSeriesBuilder.build(
             records: model.state.records,
-            cycle: model.state.cycle,
+            cycleWindow: activeCycle,
             range: selectedRange,
             now: Date(),
             calendar: calendar
         )
+    }
+
+    private func cycleDateSpanText(_ cycle: SpendingTrendCycle) -> String {
+        let endDay = max(cycle.startDate, calendar.date(byAddingDays: -1, to: cycle.paydayDate))
+        return "\(Self.shortDayFormatter.string(from: cycle.startDate)) - \(Self.shortDayFormatter.string(from: endDay))"
+    }
+
+    private func rangeTitle(for range: SpendingTrendRange, isCurrent: Bool) -> String {
+        if range == .fullCycle && !isCurrent {
+            return "整周期"
+        }
+        return range.title
     }
 
     private var activePoint: DailySpendingPoint? {
@@ -53,6 +88,7 @@ struct SpendingTrendSheet: View {
 
     var body: some View {
         let snap = model.snapshot
+        let currentCycle = activeCycle
         let currentSeries = series
 
         VStack(alignment: .leading, spacing: 0) {
@@ -62,9 +98,15 @@ struct SpendingTrendSheet: View {
                     Text("支出趋势")
                         .yoyuFont(size: 18, weight: .semibold, relativeTo: .headline)
                         .foregroundStyle(YoyuColor.ink1)
-                    Text("\(snap.cycleName) · \(snap.displayState == .pending ? "距开始 \(snap.daysUntilStart) 天" : "剩 \(snap.daysUntilPayday) 天")")
-                        .yoyuFont(size: 12, relativeTo: .footnote)
-                        .foregroundStyle(YoyuColor.ink3)
+                    if currentCycle.isCurrent {
+                        Text("\(currentCycle.name) · \(snap.displayState == .pending ? "距开始 \(snap.daysUntilStart) 天" : "剩 \(snap.daysUntilPayday) 天")")
+                            .yoyuFont(size: 12, relativeTo: .footnote)
+                            .foregroundStyle(YoyuColor.ink3)
+                    } else {
+                        Text("\(currentCycle.name) · \(cycleDateSpanText(currentCycle))")
+                            .yoyuFont(size: 12, relativeTo: .footnote)
+                            .foregroundStyle(YoyuColor.ink3)
+                    }
                 }
 
                 Spacer()
@@ -94,11 +136,97 @@ struct SpendingTrendSheet: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
+                    // Minimal cycle switcher bar for current & historical cycles
+                    HStack(spacing: 8) {
+                        Button {
+                            guard canGoPreviousCycle else { return }
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86)) {
+                                selectedCycleOffset += 1
+                                selectedRange = .fullCycle
+                                selectedIndex = nil
+                            }
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .yoyuFont(size: 12, weight: .semibold, relativeTo: .footnote)
+                                .foregroundStyle(canGoPreviousCycle ? YoyuColor.ink1 : YoyuColor.ink3.opacity(0.4))
+                                .frame(width: 34, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.94))
+                        .disabled(!canGoPreviousCycle)
+                        .accessibilityIdentifier("trend-cycle-prev")
+                        .accessibilityLabel("上一周期")
+
+                        Spacer(minLength: 4)
+
+                        Button {
+                            guard !currentCycle.isCurrent else { return }
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86)) {
+                                selectedCycleOffset = 0
+                                selectedIndex = nil
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(currentCycle.name)
+                                    .yoyuFont(size: 13, weight: .semibold, relativeTo: .footnote)
+                                    .foregroundStyle(YoyuColor.ink1)
+                                Text(cycleDateSpanText(currentCycle))
+                                    .yoyuFont(size: 12, relativeTo: .caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(YoyuColor.ink3)
+                                if !currentCycle.isCurrent {
+                                    Text("回到当前")
+                                        .yoyuFont(size: 11, weight: .semibold, relativeTo: .caption2)
+                                        .foregroundStyle(YoyuColor.lavenderText)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(YoyuColor.lavenderSurface))
+                                }
+                            }
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(currentCycle.isCurrent)
+                        .accessibilityIdentifier("trend-cycle-label")
+
+                        Spacer(minLength: 4)
+
+                        Button {
+                            guard canGoNextCycle else { return }
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86)) {
+                                selectedCycleOffset = max(0, selectedCycleOffset - 1)
+                                selectedIndex = nil
+                            }
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .yoyuFont(size: 12, weight: .semibold, relativeTo: .footnote)
+                                .foregroundStyle(canGoNextCycle ? YoyuColor.ink1 : YoyuColor.ink3.opacity(0.4))
+                                .frame(width: 34, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(YoyuPressButtonStyle(pressedScale: 0.94))
+                        .disabled(!canGoNextCycle)
+                        .accessibilityIdentifier("trend-cycle-next")
+                        .accessibilityLabel("下一周期")
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(YoyuColor.surface)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(YoyuColor.cardBorder, lineWidth: 0.75)
+                            )
+                    )
+                    .sensoryFeedback(.selection, trigger: selectedCycleOffset)
+
                     // Aeris Screen 2 Summary Gradient Card
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("本周期已记支出")
+                        Text(currentCycle.isCurrent ? "本周期已记支出" : "\(currentCycle.name)已记支出")
                             .yoyuFont(size: 12, weight: .medium, relativeTo: .footnote)
                             .foregroundStyle(YoyuColor.onHeroSecondary)
                         Text(model.privacyBlur ? "••••" : MoneyFormatter.currency(cents: currentSeries.cycleTotalExpenseCents))
@@ -127,9 +255,13 @@ struct SpendingTrendSheet: View {
                 }
 
                 HStack {
-                    Text(currentSeries.cycleElapsedDays > 0
-                         ? "已过 \(currentSeries.cycleElapsedDays) 天 · 窗口有支出 \(currentSeries.activeDaysCount) 天"
-                         : "周期尚未开始")
+                    if currentCycle.isCurrent {
+                        Text(currentSeries.cycleElapsedDays > 0
+                             ? "已过 \(currentSeries.cycleElapsedDays) 天 · 窗口有支出 \(currentSeries.activeDaysCount) 天"
+                             : "周期尚未开始")
+                    } else {
+                        Text("共 \(currentSeries.cycleElapsedDays) 天 · 窗口有支出 \(currentSeries.activeDaysCount) 天")
+                    }
                     Spacer(minLength: 8)
                     Text(model.privacyBlur ? "窗口合计已隐藏" : "窗口合计 \(MoneyFormatter.currency(cents: currentSeries.totalNetExpenseCents))")
                         .monospacedDigit()
@@ -155,7 +287,7 @@ struct SpendingTrendSheet: View {
                             selectedIndex = nil
                         }
                     } label: {
-                        Text(range.title)
+                        Text(rangeTitle(for: range, isCurrent: currentCycle.isCurrent))
                             .yoyuFont(size: 12.5, weight: isSelected ? .semibold : .medium, relativeTo: .footnote)
                             .foregroundStyle(isSelected ? YoyuColor.ink1 : YoyuColor.ink2)
                             .frame(maxWidth: .infinity)
@@ -183,36 +315,66 @@ struct SpendingTrendSheet: View {
             .sensoryFeedback(.selection, trigger: selectedRange)
 
             // Aeris Bézier Area Chart Card
-            trendChartCard(series: currentSeries)
+            trendChartCard(series: currentSeries, isCurrentCycle: currentCycle.isCurrent)
 
             // Aeris 2x2 Real Metrics Grid
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                metricTile(
-                    icon: "calendar",
-                    title: "日均基准",
-                    value: MoneyFormatter.wholeOrCurrency(cents: snap.dailyBudgetCents),
-                    subtitle: "发薪前每日基准"
-                )
-                metricTile(
-                    icon: "flame",
-                    title: "今日已花",
-                    value: MoneyFormatter.currency(cents: snap.todaySpentCents),
-                    subtitle: "计入今日预算"
-                )
-                metricTile(
-                    icon: "waveform.path.ecg",
-                    title: "日均实花",
-                    value: MoneyFormatter.currency(cents: currentSeries.averagePerElapsedDayCents),
-                    subtitle: currentSeries.cycleElapsedDays > 0 ? "按已过 \(currentSeries.cycleElapsedDays) 天均值" : "待周期开始"
-                )
-                metricTile(
-                    icon: "sparkles",
-                    title: "心愿日留",
-                    value: MoneyFormatter.wholeOrCurrency(cents: snap.dailyWishReserveCents),
-                    subtitle: model.state.plans.isEmpty ? "暂无进行中攒愿" : "\(model.state.plans.count) 个进行中攒愿"
-                )
+                if currentCycle.isCurrent {
+                    metricTile(
+                        icon: "calendar",
+                        title: "日均基准",
+                        value: MoneyFormatter.wholeOrCurrency(cents: snap.dailyBudgetCents),
+                        subtitle: "发薪前每日基准"
+                    )
+                    metricTile(
+                        icon: "flame",
+                        title: "今日已花",
+                        value: MoneyFormatter.currency(cents: snap.todaySpentCents),
+                        subtitle: "计入今日预算"
+                    )
+                    metricTile(
+                        icon: "chart.bar.xaxis",
+                        title: "日均实花",
+                        value: MoneyFormatter.currency(cents: currentSeries.averagePerElapsedDayCents),
+                        subtitle: currentSeries.cycleElapsedDays > 0 ? "按已过 \(currentSeries.cycleElapsedDays) 天均值" : "待周期开始"
+                    )
+                    metricTile(
+                        icon: "sparkles",
+                        title: "心愿日留",
+                        value: MoneyFormatter.wholeOrCurrency(cents: snap.dailyWishReserveCents),
+                        subtitle: model.state.plans.isEmpty ? "暂无进行中攒愿" : "\(model.state.plans.count) 个进行中攒愿"
+                    )
+                } else {
+                    let activeRatioPct = currentSeries.cycleElapsedDays > 0
+                        ? Int((Double(currentSeries.cycleActiveDaysCount) / Double(currentSeries.cycleElapsedDays) * 100).rounded())
+                        : 0
+                    metricTile(
+                        icon: "calendar",
+                        title: "周期总计",
+                        value: MoneyFormatter.currency(cents: currentSeries.cycleTotalExpenseCents),
+                        subtitle: "共 \(currentSeries.cycleElapsedDays) 天"
+                    )
+                    metricTile(
+                        icon: "chart.bar.xaxis",
+                        title: "日均实花",
+                        value: MoneyFormatter.currency(cents: currentSeries.averagePerElapsedDayCents),
+                        subtitle: "按整周期均值"
+                    )
+                    metricTile(
+                        icon: "flame",
+                        title: "最高单日",
+                        value: MoneyFormatter.currency(cents: currentSeries.cycleMaxDayExpenseCents),
+                        subtitle: "该周期单日峰值"
+                    )
+                    metricTile(
+                        icon: "checkmark.circle",
+                        title: "消费天数",
+                        value: "\(currentSeries.cycleActiveDaysCount) 天",
+                        subtitle: "占全周期 \(activeRatioPct)%"
+                    )
+                }
             }
-                    if snap.displayState != .pending {
+                    if currentCycle.isCurrent && snap.displayState != .pending {
                         Button {
                             model.isTrendSheetPresented = false
                             dismiss()
@@ -240,7 +402,7 @@ struct SpendingTrendSheet: View {
     }
 
     @ViewBuilder
-    private func trendChartCard(series: DailySpendingSeries) -> some View {
+    private func trendChartCard(series: DailySpendingSeries, isCurrentCycle: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -269,7 +431,7 @@ struct SpendingTrendSheet: View {
                 Spacer(minLength: 8)
 
                 YoyuStatusBadge(
-                    text: series.hasAnyExpense ? "峰值 \(model.privacyBlur ? "•••" : MoneyFormatter.wholeOrCurrency(cents: series.maxDayExpenseCents))" : selectedRange.title,
+                    text: series.hasAnyExpense ? "峰值 \(model.privacyBlur ? "•••" : MoneyFormatter.wholeOrCurrency(cents: series.maxDayExpenseCents))" : rangeTitle(for: selectedRange, isCurrent: isCurrentCycle),
                     tone: .lavender
                 )
             }

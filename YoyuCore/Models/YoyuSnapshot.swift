@@ -17,6 +17,7 @@ public struct YoyuSnapshot: Sendable, Equatable {
     public var paydayDate: Date
     public var cycleStartDate: Date
     public var overduePlanCount: Int
+    public var recentRecords: [WidgetRecordSummary]
     public var updatedAt: Date
 
     public init(
@@ -36,6 +37,7 @@ public struct YoyuSnapshot: Sendable, Equatable {
         paydayDate: Date,
         cycleStartDate: Date,
         overduePlanCount: Int = 0,
+        recentRecords: [WidgetRecordSummary] = [],
         updatedAt: Date
     ) {
         self.isConfigured = isConfigured
@@ -54,6 +56,7 @@ public struct YoyuSnapshot: Sendable, Equatable {
         self.paydayDate = paydayDate
         self.cycleStartDate = cycleStartDate
         self.overduePlanCount = overduePlanCount
+        self.recentRecords = recentRecords
         self.updatedAt = updatedAt
     }
 
@@ -62,9 +65,12 @@ public struct YoyuSnapshot: Sendable, Equatable {
             isConfigured: isConfigured,
             todayAvailableCents: todayAvailableCents,
             freeBaselineCents: max(0, dailyBudgetCents - dailyWishReserveCents),
+            todaySpentCents: todaySpentCents,
+            cycleRemainingCents: currentBalanceCents,
             daysUntilPayday: daysUntilPayday,
             remainingRatio: todayRemainingRatio,
             displayState: displayState,
+            recentRecords: recentRecords,
             updatedAt: updatedAt
         )
     }

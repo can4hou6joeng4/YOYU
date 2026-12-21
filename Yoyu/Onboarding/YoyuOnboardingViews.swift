@@ -272,9 +272,7 @@ struct YoyuSetupView: View {
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .strokeBorder(YoyuColor.onHeroPillBorder, lineWidth: 0.75)
                                 )
-                            Image(systemName: "waveform.path.ecg")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(YoyuColor.onHeroPrimary)
+                            YoyuBrandMark(size: 17, color: YoyuColor.onHeroPrimary)
                         }
                         .frame(width: 34, height: 34)
 
